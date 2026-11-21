@@ -13,9 +13,9 @@ subscription).
 | Tokens: input / output | 672 / 373,587 |
 | Tokens: cache creation / cache read | 806,712 / 135,725,142 |
 | Cost (API-equivalent) | USD 40.31 |
-| Errors and rework logged | 19 (mean time to fix 6.2 min; 0 recurrences) |
-| Local validation runs | 9 (5 `ci`, 2 `e2e`, 2 `eval`, 0 `load`) |
-| Runs that passed / passed after a passing run | 89 % / 78 % |
+| Errors and rework logged | 20 (mean time to fix 6 min; 1 recurrence) |
+| Local validation runs | 11 (7 `ci`, 2 `e2e`, 2 `eval`, 0 `load`) |
+| Runs that passed / passed after a passing run | 82 % / 64 % |
 | Tests at the end | 80 unit (97.75 % lines), 36 e2e |
 | ADRs | 9 (2 marked `revisable-por-miguel`) |
 | `needs-miguel` open | 5 |
@@ -44,9 +44,9 @@ subscription).
 | build | 2 |
 | test | 2 |
 | ui | 2 |
+| lint | 2 |
 | e2e | 1 |
 | tooling | 1 |
-| lint | 1 |
 | types | 1 |
 
 ![Errors by detector](img/errors-by-detector.svg)
@@ -54,8 +54,8 @@ subscription).
 | Detected by | Count |
 |---|---|
 | e2e | 9 |
+| ci | 3 |
 | manual-run | 2 |
-| ci | 2 |
 | linter | 2 |
 | validator | 1 |
 | build | 1 |
@@ -65,14 +65,14 @@ subscription).
 | Severity | Count |
 |---|---|
 | medium | 9 |
-| low | 7 |
+| low | 8 |
 | high | 3 |
 
 ## Local validation
 
 ![Local validation runs](img/ci-runs.svg)
 
-Failed steps: usdz ×1.
+Failed steps: usdz ×1, lint ×1.
 
 ## Sessions
 
@@ -93,7 +93,7 @@ Failed steps: usdz ×1.
 **Worked well**
 
 - Reusing the L51 template (tokens, task runner, dist gate, devlog report) gave a green `ci`
-  in the same session that started the repository; its gates caught 6 of 19 logged errors.
+  in the same session that started the repository; its gates caught 7 of 20 logged errors.
 - Emulated XR sessions (IWER with a synthetic floor) found two real VR locomotion bugs that a
   manual demo on one controller would have missed (E007, E008).
 - Pixar's own validators rejected the first USDZ in seconds (E002); without them the bug would
