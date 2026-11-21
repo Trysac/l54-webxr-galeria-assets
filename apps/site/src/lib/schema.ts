@@ -1,5 +1,5 @@
 /**
- * xr-asset.v1 (L54 §4) with two documented additions (ADR 0002): `kit` and `source` (provenance:
+ * xr-asset.v1 (L54 §4) with two documented additions (ADR 0003): `kit` and `source` (provenance:
  * the L35 file and tag the asset was optimised from), plus `stats.bytes_source`. Shared by the
  * pipeline (writer), the Astro content collection (reader) and the tests.
  */

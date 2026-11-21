@@ -140,14 +140,21 @@ test('iOS: Quick Look link to the USDZ with rel=ar', async ({ page }) => {
   expect(res.headers()['content-type']).toBe('model/vnd.usdz+zip');
 });
 
-test('keyboard only: skip link, navigation and viewer without traps @flow', async ({ page }) => {
+test('keyboard only: skip link, navigation and viewer without traps @flow', async ({
+  page,
+  browserName,
+}) => {
+  // Safari's default keeps links out of the Tab order (users turn on "Tab to links" or use
+  // Option+Tab); Playwright's WebKit on Windows offers neither, so this flow runs on Chromium.
+  test.skip(browserName === 'webkit', 'WebKit keeps links out of the Tab order by default');
+  const tab = 'Tab';
   await page.goto('/en/assets/sie-bench/');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tab);
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#main')).toBeFocused();
   for (let i = 0; i < 12; i++) {
-    await page.keyboard.press('Tab');
+    await page.keyboard.press(tab);
     const name = await page.evaluate(() => {
       const a = document.activeElement;
       const inner = a?.shadowRoot?.activeElement ?? a;
@@ -160,7 +167,7 @@ test('keyboard only: skip link, navigation and viewer without traps @flow', asyn
     timeout: 20_000,
   });
   await page.keyboard.press('ArrowLeft');
-  await page.keyboard.press('Tab');
+  await page.keyboard.press(tab);
   const outside = await page.evaluate(() => document.activeElement?.tagName ?? '');
   expect(outside).not.toBe('BODY');
 });

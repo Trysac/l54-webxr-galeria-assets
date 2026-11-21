@@ -1,6 +1,6 @@
 /**
  * The 12 assets of the gallery (L54 §2: 4 per family). L36 and L37 do not exist yet, so the three
- * families are the three kits of the L35 Low-Poly Sampler v1.0.0 (ADR 0002). Names and alt text
+ * families are the three kits of the L35 Low-Poly Sampler v1.0.0 (ADR 0003). Names and alt text
  * are written here once; every number shown on the site comes from the pipeline (stats).
  */
 export interface Source {

@@ -1,0 +1,67 @@
+{
+  "schema": "lighthouse-summary.v1",
+  "profile": "mobile",
+  "runs": 3,
+  "routes": {
+    "/en/": {
+      "performance": 99,
+      "accessibility": 100,
+      "best_practices": 100,
+      "seo": 100,
+      "lcp_ms": 1671,
+      "cls": 0.06584825389579575,
+      "tbt_ms": 55,
+      "bytes": 138657,
+      "lighthouse": "13.6.0",
+      "runs": 3
+    },
+    "/es/assets/sie-well/": {
+      "performance": 100,
+      "accessibility": 100,
+      "best_practices": 100,
+      "seo": 100,
+      "lcp_ms": 1510,
+      "cls": 0.01339710851561689,
+      "tbt_ms": 18,
+      "bytes": 91068,
+      "lighthouse": "13.6.0",
+      "runs": 3
+    },
+    "/en/vr-room/": {
+      "performance": 99,
+      "accessibility": 100,
+      "best_practices": 100,
+      "seo": 100,
+      "lcp_ms": 1505,
+      "cls": 0.06689442095348051,
+      "tbt_ms": 45,
+      "bytes": 89361,
+      "lighthouse": "13.6.0",
+      "runs": 3
+    },
+    "/en/about/": {
+      "performance": 100,
+      "accessibility": 100,
+      "best_practices": 100,
+      "seo": 100,
+      "lcp_ms": 754,
+      "cls": 0.05795000472443967,
+      "tbt_ms": 0,
+      "bytes": 68439,
+      "lighthouse": "13.6.0",
+      "runs": 3
+    },
+    "/es/component/": {
+      "performance": 100,
+      "accessibility": 100,
+      "best_practices": 100,
+      "seo": 100,
+      "lcp_ms": 754,
+      "cls": 0.000951274788490663,
+      "tbt_ms": 0,
+      "bytes": 68408,
+      "lighthouse": "13.6.0",
+      "runs": 3
+    }
+  }
+}

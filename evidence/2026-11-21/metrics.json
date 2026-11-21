@@ -1,0 +1,361 @@
+{
+  "schema": "l54-metrics.v1",
+  "date": "2026-11-21",
+  "pipeline": {
+    "assets": 12,
+    "bytes_source": 323520,
+    "bytes": 113404,
+    "reduction_pct": 64.9,
+    "gzip_reduction_pct": 60.7,
+    "usdz_bytes": 512262
+  },
+  "first_frame": {
+    "ids": [
+      "sie-well",
+      "nat-bush-flowering",
+      "cmp-campfire"
+    ],
+    "runs_ms": {
+      "sie-well": [
+        1250,
+        1262,
+        1249
+      ],
+      "nat-bush-flowering": [
+        1273,
+        1247,
+        1295
+      ],
+      "cmp-campfire": [
+        1269,
+        1283,
+        1281
+      ]
+    },
+    "median_ms": 1269,
+    "target_ms": 1500,
+    "network": "slow 4G (1.6 Mbps, 150 ms RTT), SwiftShader"
+  },
+  "lighthouse": {
+    "schema": "lighthouse-summary.v1",
+    "profile": "mobile",
+    "runs": 3,
+    "routes": {
+      "/en/": {
+        "performance": 99,
+        "accessibility": 100,
+        "best_practices": 100,
+        "seo": 100,
+        "lcp_ms": 1671,
+        "cls": 0.06584825389579575,
+        "tbt_ms": 55,
+        "bytes": 138657,
+        "lighthouse": "13.6.0",
+        "runs": 3
+      },
+      "/es/assets/sie-well/": {
+        "performance": 100,
+        "accessibility": 100,
+        "best_practices": 100,
+        "seo": 100,
+        "lcp_ms": 1510,
+        "cls": 0.01339710851561689,
+        "tbt_ms": 18,
+        "bytes": 91068,
+        "lighthouse": "13.6.0",
+        "runs": 3
+      },
+      "/en/vr-room/": {
+        "performance": 99,
+        "accessibility": 100,
+        "best_practices": 100,
+        "seo": 100,
+        "lcp_ms": 1505,
+        "cls": 0.06689442095348051,
+        "tbt_ms": 45,
+        "bytes": 89361,
+        "lighthouse": "13.6.0",
+        "runs": 3
+      },
+      "/en/about/": {
+        "performance": 100,
+        "accessibility": 100,
+        "best_practices": 100,
+        "seo": 100,
+        "lcp_ms": 754,
+        "cls": 0.05795000472443967,
+        "tbt_ms": 0,
+        "bytes": 68439,
+        "lighthouse": "13.6.0",
+        "runs": 3
+      },
+      "/es/component/": {
+        "performance": 100,
+        "accessibility": 100,
+        "best_practices": 100,
+        "seo": 100,
+        "lcp_ms": 754,
+        "cls": 0.000951274788490663,
+        "tbt_ms": 0,
+        "bytes": 68408,
+        "lighthouse": "13.6.0",
+        "runs": 3
+      }
+    }
+  },
+  "weights": {
+    "largest_glb_gz": 11.5,
+    "pages": {
+      "404.html": {
+        "html_gz": 0.9,
+        "css_gz": 2.3,
+        "js_gz": 0,
+        "viewer_js_gz": 0
+      },
+      "en/about/index.html": {
+        "html_gz": 2.6,
+        "css_gz": 2.3,
+        "js_gz": 0.3,
+        "viewer_js_gz": 0.3
+      },
+      "en/accessibility/index.html": {
+        "html_gz": 2.1,
+        "css_gz": 2.3,
+        "js_gz": 0.3,
+        "viewer_js_gz": 0.3
+      },
+      "en/assets/cmp-campfire/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "en/assets/cmp-lantern/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "en/assets/cmp-map-table/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "en/assets/cmp-tent/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "en/assets/nat-bush-flowering/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "en/assets/nat-rock-medium/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "en/assets/nat-stump/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "en/assets/nat-tree-pine/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "en/assets/sie-bench/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "en/assets/sie-cantaro/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "en/assets/sie-well/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "en/assets/sie-wheelbarrow/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "en/component/index.html": {
+        "html_gz": 2.5,
+        "css_gz": 2.3,
+        "js_gz": 0.3,
+        "viewer_js_gz": 0.3
+      },
+      "en/index.html": {
+        "html_gz": 2.7,
+        "css_gz": 2.3,
+        "js_gz": 11.6,
+        "viewer_js_gz": 173.4
+      },
+      "en/licenses/index.html": {
+        "html_gz": 2.2,
+        "css_gz": 2.3,
+        "js_gz": 0.3,
+        "viewer_js_gz": 0.3
+      },
+      "en/privacy/index.html": {
+        "html_gz": 1.9,
+        "css_gz": 2.3,
+        "js_gz": 0.3,
+        "viewer_js_gz": 0.3
+      },
+      "en/vr-room/index.html": {
+        "html_gz": 2.1,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "es/about/index.html": {
+        "html_gz": 2.7,
+        "css_gz": 2.3,
+        "js_gz": 0.3,
+        "viewer_js_gz": 0.3
+      },
+      "es/accessibility/index.html": {
+        "html_gz": 2.2,
+        "css_gz": 2.3,
+        "js_gz": 0.3,
+        "viewer_js_gz": 0.3
+      },
+      "es/assets/cmp-campfire/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "es/assets/cmp-lantern/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "es/assets/cmp-map-table/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "es/assets/cmp-tent/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "es/assets/nat-bush-flowering/index.html": {
+        "html_gz": 2.5,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "es/assets/nat-rock-medium/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "es/assets/nat-stump/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "es/assets/nat-tree-pine/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "es/assets/sie-bench/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "es/assets/sie-cantaro/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "es/assets/sie-well/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "es/assets/sie-wheelbarrow/index.html": {
+        "html_gz": 2.4,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "es/component/index.html": {
+        "html_gz": 2.6,
+        "css_gz": 2.3,
+        "js_gz": 0.3,
+        "viewer_js_gz": 0.3
+      },
+      "es/index.html": {
+        "html_gz": 2.8,
+        "css_gz": 2.3,
+        "js_gz": 11.6,
+        "viewer_js_gz": 173.4
+      },
+      "es/licenses/index.html": {
+        "html_gz": 2.3,
+        "css_gz": 2.3,
+        "js_gz": 0.3,
+        "viewer_js_gz": 0.3
+      },
+      "es/privacy/index.html": {
+        "html_gz": 2,
+        "css_gz": 2.3,
+        "js_gz": 0.3,
+        "viewer_js_gz": 0.3
+      },
+      "es/vr-room/index.html": {
+        "html_gz": 2.2,
+        "css_gz": 2.3,
+        "js_gz": 11.3,
+        "viewer_js_gz": 173.1
+      },
+      "index.html": {
+        "html_gz": 1,
+        "css_gz": 2.3,
+        "js_gz": 0.2,
+        "viewer_js_gz": 0.2
+      }
+    }
+  },
+  "tests": {
+    "unit": 73,
+    "unit_failed": 0,
+    "coverage_lines_pct": 97.62,
+    "e2e": 15,
+    "e2e_failed": 0
+  },
+  "not_measured": [
+    "fps p50/p5 on Quest 2/3 and a mid-range Android: needs the real devices (docs/handoff/miguel-checklist.md)"
+  ]
+}

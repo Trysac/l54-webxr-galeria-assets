@@ -1,5 +1,5 @@
 /**
- * USDZ for AR Quick Look, written directly (L54 §3; ADR 0003): one USDA layer with the mesh,
+ * USDZ for AR Quick Look, written directly (L54 §3; ADR 0002): one USDA layer with the mesh,
  * normals and `st` UVs, one UsdPreviewSurface reading the palette texture, packed in a stored
  * 64-byte-aligned ZIP. Deterministic: the same mesh gives the same bytes.
  */

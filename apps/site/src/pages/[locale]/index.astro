@@ -36,11 +36,17 @@ const countTemplate = t(locale, 'home.count', { n: '{n}' });
     <div>
       <h1 id="title">{t(locale, 'site.tagline')}</h1>
       <p class="lead">{t(locale, 'home.lead')}</p>
-      <p>
-        <a href={href(`assets/${featured?.id ?? ''}/`)}>{featured?.name[locale]}</a> ·
-        <a href={href('vr-room/')}>{t(locale, 'nav.room')}</a> ·
-        <a href={href('component/')}>{t(locale, 'nav.component')}</a>
-      </p>
+      <ul class="inline-links">
+        <li>
+          <a href={href(`assets/${featured?.id ?? ''}/`)}>{featured?.name[locale]}</a>
+        </li>
+        <li>
+          <a href={href('vr-room/')}>{t(locale, 'nav.room')}</a>
+        </li>
+        <li>
+          <a href={href('component/')}>{t(locale, 'nav.component')}</a>
+        </li>
+      </ul>
     </div>
     {featured && (
       <div>

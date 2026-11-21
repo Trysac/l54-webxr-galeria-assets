@@ -1,2 +1,5 @@
 {"schema":"devlog.v1","type":"ci","at":"2026-11-21T03:29:33-05:00","branch":"main","sha":"761635e","target":"ci","conclusion":"failure","minutes":0.67,"failed_step":"usdz","tests_total":73,"tests_failed":0}
 {"schema":"devlog.v1","type":"ci","at":"2026-11-21T03:30:40-05:00","branch":"main","sha":"761635e","target":"ci","conclusion":"success","minutes":0.89,"failed_step":null,"tests_total":73,"tests_failed":0}
+{"schema":"devlog.v1","type":"ci","at":"2026-11-21T03:31:40-05:00","branch":"main","sha":"581724a","target":"ci","conclusion":"success","minutes":0.85,"failed_step":null,"tests_total":73,"tests_failed":0}
+{"schema":"devlog.v1","type":"ci","at":"2026-11-21T03:32:38-05:00","branch":"main","sha":"581724a","target":"e2e","conclusion":"success","minutes":0.85,"failed_step":null,"tests_total":15,"tests_failed":0}
+{"schema":"devlog.v1","type":"ci","at":"2026-11-21T03:37:09-05:00","branch":"main","sha":"581724a","target":"eval","conclusion":"success","minutes":2.23,"failed_step":null,"tests_total":1,"tests_failed":0}
