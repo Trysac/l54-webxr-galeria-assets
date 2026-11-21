@@ -1,0 +1,51 @@
+---
+import Showcase from '../../layouts/Showcase.astro';
+import { LOCALES, t, type Locale } from '../../i18n/index.ts';
+import { loadAssets } from '../../lib/assets.ts';
+import { realSizeAttr } from '../../lib/format.ts';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+const locale = Astro.params.locale as Locale;
+const assets = loadAssets();
+const first = assets[0];
+---
+
+<Showcase
+  locale={locale}
+  title={t(locale, 'room.title')}
+  description={t(locale, 'room.lead', { n: assets.length })}
+  path="vr-room/"
+  current="room"
+>
+  <h1>{t(locale, 'room.title')}</h1>
+  <p class="lead">{t(locale, 'room.lead', { n: assets.length })}</p>
+  {
+    first && (
+      <xr-showroom
+        lang={locale}
+        catalog="/assets/room.json"
+        src={`/${first.files.glb}`}
+        poster={`/${first.files.poster}`}
+        alt={first.alt[locale]}
+        real-size={realSizeAttr(first.real_size_m)}
+      >
+        <img src={`/${first.files.poster}`} alt={first.alt[locale]} width="800" height="800" />
+      </xr-showroom>
+    )
+  }
+  <h2>{t(locale, 'room.list')}</h2>
+  <ul>
+    {
+      assets.map((a) => (
+        <li>
+          <a href={`/${locale}/assets/${a.id}/`}>{a.name[locale]}</a>
+        </li>
+      ))
+    }
+  </ul>
+</Showcase>
+<script>
+  import '../../scripts/viewer.ts';
+</script>

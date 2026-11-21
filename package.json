@@ -1,0 +1,88 @@
+{
+  "name": "l54-webxr-galeria-assets",
+  "version": "1.0.0",
+  "private": true,
+  "description": "XR Showroom: place low-poly assets in your room (AR) or walk among them (VR) from a link, no app.",
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "devEngines": {
+    "runtime": {
+      "name": "node",
+      "version": "24.22.3",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=24.11.0"
+  },
+  "scripts": {
+    "dev": "astro dev --root apps/site --host 127.0.0.1 --port 25400",
+    "build": "node scripts/build-all.ts",
+    "build:site": "astro build --root apps/site",
+    "build:component": "vite build --config packages/xr-asset-viewer/vite.config.ts",
+    "assets:build": "node scripts/assets/build.ts",
+    "assets:check": "node scripts/assets/build.ts --check",
+    "assets:posters": "node scripts/assets/posters.ts",
+    "check:dist": "node scripts/check-dist.ts",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "tokens": "node packages/tokens/build.ts",
+    "ci": "node scripts/task.ts ci",
+    "e2e": "node scripts/task.ts e2e",
+    "eval": "node scripts/task.ts eval",
+    "devlog:report": "node scripts/devlog-report.ts",
+    "release": "node scripts/release.ts",
+    "deploy": "node scripts/deploy.ts",
+    "setup:hooks": "git config core.hooksPath .githooks"
+  },
+  "dependencies": {
+    "astro": "7.4.13",
+    "lit": "3.3.3",
+    "three": "0.187.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.0",
+    "@eslint/js": "10.0.1",
+    "@fontsource/inter": "5.3.0",
+    "@fontsource/space-grotesk": "5.3.0",
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "@playwright/test": "1.65.1",
+    "@types/node": "24.10.1",
+    "@types/three": "0.187.0",
+    "@vitest/coverage-v8": "5.1.1",
+    "chrome-launcher": "1.2.3",
+    "eslint": "10.15.0",
+    "eslint-plugin-astro": "3.2.1",
+    "eslint-plugin-security": "4.2.1",
+    "fast-check": "4.10.3",
+    "globals": "17.14.0",
+    "gltf-validator": "2.0.0-dev.3.10",
+    "html-validate": "11.21.1",
+    "iwer": "2.8.0",
+    "knip": "6.47.0",
+    "lighthouse": "13.6.0",
+    "meshoptimizer": "1.3.0",
+    "prettier": "3.10.1",
+    "prettier-plugin-astro": "1.1.2",
+    "sharp": "0.35.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.73.0",
+    "vite": "8.3.8",
+    "vitest": "5.1.1",
+    "wrangler": "4.166.0",
+    "yaml": "2.9.1"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "sharp",
+      "workerd"
+    ]
+  }
+}

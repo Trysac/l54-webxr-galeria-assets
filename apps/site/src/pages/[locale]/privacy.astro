@@ -1,0 +1,30 @@
+---
+import Showcase from '../../layouts/Showcase.astro';
+import { LOCALES, t, type Locale } from '../../i18n/index.ts';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+const locale = Astro.params.locale as Locale;
+const items =
+  locale === 'es'
+    ? [
+        'Sin cookies, sin analítica y sin solicitudes a terceros: todo se sirve desde este dominio.',
+        'Solo se guardan en tu navegador el tema y el idioma que elijas (localStorage).',
+        'En RA, el navegador no entrega la imagen de la cámara a la página: solo la posición del suelo y del teléfono.',
+        'La foto de RA captura el modelo dibujado y los controles, nunca el vídeo de la cámara, y se queda en tu dispositivo.',
+      ]
+    : [
+        'No cookies, no analytics and no third-party requests: everything is served from this domain.',
+        'Only the theme and language you choose are stored in your browser (localStorage).',
+        'In AR the browser never gives the camera image to the page: only the floor and phone positions.',
+        'The AR photo captures the rendered model and the controls, never the camera video, and stays on your device.',
+      ];
+---
+
+<Showcase locale={locale} title={t(locale, 'privacy.title')} description={items[0] ?? ''} path="privacy/">
+  <div class="prose">
+    <h1>{t(locale, 'privacy.title')}</h1>
+    <ul>{items.map((i) => <li>{i}</li>)}</ul>
+  </div>
+</Showcase>

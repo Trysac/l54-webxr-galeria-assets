@@ -1,0 +1,82 @@
+---
+import Showcase from '../../layouts/Showcase.astro';
+import { LOCALES, t, type Locale } from '../../i18n/index.ts';
+import { loadAssets } from '../../lib/assets.ts';
+import { realSizeAttr } from '../../lib/format.ts';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+const locale = Astro.params.locale as Locale;
+const es = locale === 'es';
+const well = loadAssets().find((a) => a.id === 'sie-well');
+const size = well ? realSizeAttr(well.real_size_m) : '1 1 1';
+const example = `<script type="module" src="/js/xr-asset-viewer.js"></script>
+<xr-asset-viewer src="/assets/sie-well.glb" poster="/assets/sie-well.avif"
+  usdz="/assets/sie-well.usdz" real-size="${size}" vr
+  alt="${es ? 'Pozo de piedra redondo con techo a dos aguas' : 'Round stone well with a small gable roof'}">
+</xr-asset-viewer>`;
+const attrs: [string, string][] = [
+  ['src', es ? 'GLB del modelo (obligatorio).' : 'Model GLB (required).'],
+  ['poster', es ? 'Imagen que se muestra antes de cargar three.js y sin WebGL.' : 'Image shown before three.js loads and without WebGL.'],
+  ['usdz', es ? 'USDZ para Quick Look en iOS; sin él no hay botón de RA en iPhone.' : 'USDZ for Quick Look on iOS; without it there is no AR button on iPhone.'],
+  ['alt', es ? 'Descripción del modelo para lectores de pantalla.' : 'Model description for screen readers.'],
+  ['real-size', es ? '"x y z" en metros; muestra el tamaño real escalado.' : '"x y z" in metres; shows the real size, scaled.'],
+  ['min-scale / max-scale', es ? 'Topes de escala en RA (0,25× y 4× por defecto).' : 'AR scale limits (0.25× and 4× by default).'],
+  ['ar-label', es ? 'Texto del botón de RA (p. ej. «Ver en tu espacio»).' : 'AR button text (e.g. "View in your space").'],
+  ['vr', es ? 'Ofrece RV cuando el navegador la admite.' : 'Offers VR when the browser supports it.'],
+];
+const events: [string, string][] = [
+  ['xr-ready', es ? 'El visor 3D cargó el modelo.' : 'The 3D viewer loaded the model.'],
+  ['xr-session-start / xr-session-end', es ? 'detail.mode: "ar" o "vr".' : 'detail.mode: "ar" or "vr".'],
+  ['xr-placed', es ? 'El modelo se colocó en RA; detail.position en metros.' : 'The model was placed in AR; detail.position in metres.'],
+  ['xr-photo', es ? 'Foto del lienzo en RA; detail.blob (PNG, sin la cámara).' : 'AR canvas photo; detail.blob (PNG, never the camera feed).'],
+  ['xr-error', es ? 'Fallo al cargar o al abrir una sesión; detail.message.' : 'Load or session failure; detail.message.'],
+];
+---
+
+<Showcase
+  locale={locale}
+  title={t(locale, 'component.title')}
+  description={t(locale, 'component.lead')}
+  path="component/"
+  current="component"
+>
+  <div class="prose">
+    <h1>{t(locale, 'component.title')}</h1>
+    <p class="lead">{t(locale, 'component.lead')}</p>
+    <h2>{t(locale, 'component.example')}</h2>
+    <pre><code>{example}</code></pre>
+    <p class="muted">{t(locale, 'component.npm')}</p>
+  </div>
+  <h2>{t(locale, 'component.attrs')}</h2>
+  <div class="table-wrap">
+    <table>
+      <tbody>
+        {
+          attrs.map(([k, v]) => (
+            <tr>
+              <th scope="row"><code>{k}</code></th>
+              <td>{v}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <h2>{t(locale, 'component.events')}</h2>
+  <div class="table-wrap">
+    <table>
+      <tbody>
+        {
+          events.map(([k, v]) => (
+            <tr>
+              <th scope="row"><code>{k}</code></th>
+              <td>{v}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+</Showcase>

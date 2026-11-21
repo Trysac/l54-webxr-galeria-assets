@@ -1,0 +1,21 @@
+{
+  "extends": "astro/tsconfigs/strictest",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": false,
+    "types": ["node"]
+  },
+  "include": [
+    ".astro/types.d.ts",
+    "apps/site/src",
+    "apps/site/.astro/types.d.ts",
+    "scripts",
+    "tests",
+    "packages",
+    "apps/site/astro.config.ts",
+    "vitest.config.ts",
+    "playwright.config.ts"
+  ],
+  "exclude": ["dist", "dist-*", "node_modules"]
+}

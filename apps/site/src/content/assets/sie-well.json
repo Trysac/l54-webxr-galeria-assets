@@ -1,0 +1,39 @@
+{
+  "schema": "xr-asset.v1",
+  "id": "sie-well",
+  "family": "L35",
+  "kit": "SIE",
+  "name": {
+    "es": "Pozo",
+    "en": "Well"
+  },
+  "alt": {
+    "es": "Pozo de piedra redondo con agua, dos postes de madera, un balde y un pequeño techo rojo a dos aguas.",
+    "en": "Round stone well with water inside, two wooden posts, a bucket and a small red gable roof."
+  },
+  "files": {
+    "glb": "assets/sie-well.glb",
+    "usdz": "assets/sie-well.usdz",
+    "poster": "assets/sie-well.avif"
+  },
+  "stats": {
+    "triangles": 154,
+    "bytes": 9068,
+    "bytes_source": 26696,
+    "textures": 1,
+    "materials": 1
+  },
+  "real_size_m": {
+    "x": 1.92,
+    "y": 2.5,
+    "z": 1.522
+  },
+  "license": "CC0-1.0",
+  "pack_url": "https://github.com/Trysac/l35-blender-assets-as-code/releases/tag/v1.0.0",
+  "source": {
+    "file": "SM_SIE_well_a.glb",
+    "repo": "https://github.com/Trysac/l35-blender-assets-as-code",
+    "tag": "v1.0.0",
+    "sha256": "39348aa9aed2089012d875b8fb8e157a04941aa6a2fb139fd37403b86de296b3"
+  }
+}

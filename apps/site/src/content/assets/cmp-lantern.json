@@ -1,0 +1,39 @@
+{
+  "schema": "xr-asset.v1",
+  "id": "cmp-lantern",
+  "family": "L35",
+  "kit": "CMP",
+  "name": {
+    "es": "Farol",
+    "en": "Lantern"
+  },
+  "alt": {
+    "es": "Farol pequeño de campamento: base y tapa oscuras, vidrio amarillo encendido y asa arriba.",
+    "en": "Small camping lantern: dark base and cap, glowing yellow glass and a handle on top."
+  },
+  "files": {
+    "glb": "assets/cmp-lantern.glb",
+    "usdz": "assets/cmp-lantern.usdz",
+    "poster": "assets/cmp-lantern.avif"
+  },
+  "stats": {
+    "triangles": 68,
+    "bytes": 8172,
+    "bytes_source": 21564,
+    "textures": 1,
+    "materials": 1
+  },
+  "real_size_m": {
+    "x": 0.18,
+    "y": 0.258,
+    "z": 0.156
+  },
+  "license": "CC0-1.0",
+  "pack_url": "https://github.com/Trysac/l35-blender-assets-as-code/releases/tag/v1.0.0",
+  "source": {
+    "file": "SM_CMP_lantern_a.glb",
+    "repo": "https://github.com/Trysac/l35-blender-assets-as-code",
+    "tag": "v1.0.0",
+    "sha256": "81d8ee6cfedccd87bd73bfe30b9dbfe743dbb186ca649ce17e32298eb0b32892"
+  }
+}

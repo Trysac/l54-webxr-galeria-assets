@@ -1,0 +1,39 @@
+{
+  "schema": "xr-asset.v1",
+  "id": "cmp-campfire",
+  "family": "L35",
+  "kit": "CMP",
+  "name": {
+    "es": "Fogata",
+    "en": "Campfire"
+  },
+  "alt": {
+    "es": "Círculo de piedras grises alrededor de leños cruzados y una llama naranja estilizada.",
+    "en": "Ring of grey stones around crossed logs and a stylised orange flame."
+  },
+  "files": {
+    "glb": "assets/cmp-campfire.glb",
+    "usdz": "assets/cmp-campfire.usdz",
+    "poster": "assets/cmp-campfire.avif"
+  },
+  "stats": {
+    "triangles": 254,
+    "bytes": 12976,
+    "bytes_source": 41116,
+    "textures": 1,
+    "materials": 1
+  },
+  "real_size_m": {
+    "x": 1.104,
+    "y": 0.58,
+    "z": 1.068
+  },
+  "license": "CC0-1.0",
+  "pack_url": "https://github.com/Trysac/l35-blender-assets-as-code/releases/tag/v1.0.0",
+  "source": {
+    "file": "SM_CMP_campfire_a.glb",
+    "repo": "https://github.com/Trysac/l35-blender-assets-as-code",
+    "tag": "v1.0.0",
+    "sha256": "5b5fc2780e7b9e6cbc93d71de9510d4b137d230624e5c9189c51b9a409b34e13"
+  }
+}

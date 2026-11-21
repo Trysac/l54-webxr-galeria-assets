@@ -1,0 +1,39 @@
+{
+  "schema": "xr-asset.v1",
+  "id": "cmp-tent",
+  "family": "L35",
+  "kit": "CMP",
+  "name": {
+    "es": "Carpa",
+    "en": "Tent"
+  },
+  "alt": {
+    "es": "Carpa canadiense de lona crema con la entrada abierta y oscura y vientos tensados.",
+    "en": "Ridge tent in cream canvas with a dark open entrance and guy ropes."
+  },
+  "files": {
+    "glb": "assets/cmp-tent.glb",
+    "usdz": "assets/cmp-tent.usdz",
+    "poster": "assets/cmp-tent.avif"
+  },
+  "stats": {
+    "triangles": 72,
+    "bytes": 8376,
+    "bytes_source": 22548,
+    "textures": 1,
+    "materials": 1
+  },
+  "real_size_m": {
+    "x": 2.605,
+    "y": 1.456,
+    "z": 2.55
+  },
+  "license": "CC0-1.0",
+  "pack_url": "https://github.com/Trysac/l35-blender-assets-as-code/releases/tag/v1.0.0",
+  "source": {
+    "file": "SM_CMP_tent_a.glb",
+    "repo": "https://github.com/Trysac/l35-blender-assets-as-code",
+    "tag": "v1.0.0",
+    "sha256": "4a33b621f9ede877279c66b24b1bebd6c60a9e5e5588a347cc1e6b937236fba5"
+  }
+}

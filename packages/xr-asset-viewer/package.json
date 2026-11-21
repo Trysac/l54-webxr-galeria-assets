@@ -1,0 +1,30 @@
+{
+  "name": "@trysac/xr-asset-viewer",
+  "version": "1.0.0",
+  "description": "Web component to view a glTF asset in 3D, place it in your room (WebXR AR) or walk around it (WebXR VR), with Quick Look on iOS.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/xr-asset-viewer.js",
+  "module": "./dist/xr-asset-viewer.js",
+  "exports": {
+    ".": "./dist/xr-asset-viewer.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": true,
+  "keywords": [
+    "webxr",
+    "ar",
+    "vr",
+    "gltf",
+    "web-component",
+    "three"
+  ],
+  "dependencies": {
+    "lit": "^3.3.3",
+    "three": ">=0.187.0 <0.200.0"
+  }
+}

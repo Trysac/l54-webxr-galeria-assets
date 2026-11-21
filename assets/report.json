@@ -1,0 +1,199 @@
+{
+  "schema": "asset-pipeline-report.v1",
+  "budget": {
+    "triangles": 15000,
+    "bytes": 1500000,
+    "materials": 2,
+    "textures": 3
+  },
+  "assets": [
+    {
+      "id": "nat-tree-pine",
+      "bytes_source": 22260,
+      "bytes": 8384,
+      "reduction_pct": 62.3,
+      "gzip_source": 17793,
+      "gzip": 6645,
+      "triangles_source": 68,
+      "triangles": 68,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1
+      }
+    },
+    {
+      "id": "nat-bush-flowering",
+      "bytes_source": 46240,
+      "bytes": 14192,
+      "reduction_pct": 69.3,
+      "gzip_source": 25137,
+      "gzip": 11760,
+      "triangles_source": 336,
+      "triangles": 336,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1
+      }
+    },
+    {
+      "id": "nat-rock-medium",
+      "bytes_source": 24472,
+      "bytes": 9060,
+      "reduction_pct": 63,
+      "gzip_source": 18589,
+      "gzip": 7324,
+      "triangles_source": 72,
+      "triangles": 72,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1
+      }
+    },
+    {
+      "id": "nat-stump",
+      "bytes_source": 21968,
+      "bytes": 8424,
+      "reduction_pct": 61.7,
+      "gzip_source": 17902,
+      "gzip": 6553,
+      "triangles_source": 72,
+      "triangles": 72,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1
+      }
+    },
+    {
+      "id": "sie-well",
+      "bytes_source": 26696,
+      "bytes": 9068,
+      "reduction_pct": 66,
+      "gzip_source": 18237,
+      "gzip": 7005,
+      "triangles_source": 154,
+      "triangles": 154,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1
+      }
+    },
+    {
+      "id": "sie-bench",
+      "bytes_source": 22160,
+      "bytes": 8136,
+      "reduction_pct": 63.3,
+      "gzip_source": 17267,
+      "gzip": 6221,
+      "triangles_source": 72,
+      "triangles": 72,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1
+      }
+    },
+    {
+      "id": "sie-cantaro",
+      "bytes_source": 26776,
+      "bytes": 9368,
+      "reduction_pct": 65,
+      "gzip_source": 18677,
+      "gzip": 7351,
+      "triangles_source": 136,
+      "triangles": 136,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1
+      }
+    },
+    {
+      "id": "sie-wheelbarrow",
+      "bytes_source": 23468,
+      "bytes": 8592,
+      "reduction_pct": 63.4,
+      "gzip_source": 17724,
+      "gzip": 6613,
+      "triangles_source": 96,
+      "triangles": 96,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1
+      }
+    },
+    {
+      "id": "cmp-tent",
+      "bytes_source": 22548,
+      "bytes": 8376,
+      "reduction_pct": 62.9,
+      "gzip_source": 17384,
+      "gzip": 6460,
+      "triangles_source": 72,
+      "triangles": 72,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1
+      }
+    },
+    {
+      "id": "cmp-campfire",
+      "bytes_source": 41116,
+      "bytes": 12976,
+      "reduction_pct": 68.4,
+      "gzip_source": 23400,
+      "gzip": 10491,
+      "triangles_source": 254,
+      "triangles": 254,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1
+      }
+    },
+    {
+      "id": "cmp-lantern",
+      "bytes_source": 21564,
+      "bytes": 8172,
+      "reduction_pct": 62.1,
+      "gzip_source": 17298,
+      "gzip": 6398,
+      "triangles_source": 68,
+      "triangles": 68,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1
+      }
+    },
+    {
+      "id": "cmp-map-table",
+      "bytes_source": 24252,
+      "bytes": 8656,
+      "reduction_pct": 64.3,
+      "gzip_source": 17669,
+      "gzip": 6508,
+      "triangles_source": 104,
+      "triangles": 104,
+      "validator": {
+        "errors": 0,
+        "warnings": 0,
+        "infos": 1
+      }
+    }
+  ],
+  "totals": {
+    "assets": 12,
+    "bytes_source": 323520,
+    "bytes": 113404,
+    "reduction_pct": 64.9,
+    "gzip_reduction_pct": 60.7,
+    "usdz_bytes": 512262
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "schema": "xr-asset.v1",
+  "id": "nat-rock-medium",
+  "family": "L35",
+  "kit": "NAT",
+  "name": {
+    "es": "Roca mediana",
+    "en": "Medium rock"
+  },
+  "alt": {
+    "es": "Roca gris facetada, más ancha que alta, con una piedra clara más pequeña a un lado.",
+    "en": "Grey faceted boulder, wider than tall, with a smaller pale stone at its side."
+  },
+  "files": {
+    "glb": "assets/nat-rock-medium.glb",
+    "usdz": "assets/nat-rock-medium.usdz",
+    "poster": "assets/nat-rock-medium.avif"
+  },
+  "stats": {
+    "triangles": 72,
+    "bytes": 9060,
+    "bytes_source": 24472,
+    "textures": 1,
+    "materials": 1
+  },
+  "real_size_m": {
+    "x": 1.984,
+    "y": 1.321,
+    "z": 1.511
+  },
+  "license": "CC0-1.0",
+  "pack_url": "https://github.com/Trysac/l35-blender-assets-as-code/releases/tag/v1.0.0",
+  "source": {
+    "file": "SM_NAT_rock_medium_a.glb",
+    "repo": "https://github.com/Trysac/l35-blender-assets-as-code",
+    "tag": "v1.0.0",
+    "sha256": "9e933197755d0f1cc9628eba67507ca7ca67cb0d5611eb0e929d8a261206bdaf"
+  }
+}

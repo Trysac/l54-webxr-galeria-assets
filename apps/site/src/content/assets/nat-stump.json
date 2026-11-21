@@ -1,0 +1,39 @@
+{
+  "schema": "xr-asset.v1",
+  "id": "nat-stump",
+  "family": "L35",
+  "kit": "NAT",
+  "name": {
+    "es": "Tocón",
+    "en": "Stump"
+  },
+  "alt": {
+    "es": "Tocón bajo marrón oscuro con la cara de corte clara y tres raíces.",
+    "en": "Short dark brown tree stump with a pale cut top and three roots."
+  },
+  "files": {
+    "glb": "assets/nat-stump.glb",
+    "usdz": "assets/nat-stump.usdz",
+    "poster": "assets/nat-stump.avif"
+  },
+  "stats": {
+    "triangles": 72,
+    "bytes": 8424,
+    "bytes_source": 21968,
+    "textures": 1,
+    "materials": 1
+  },
+  "real_size_m": {
+    "x": 0.808,
+    "y": 0.477,
+    "z": 0.797
+  },
+  "license": "CC0-1.0",
+  "pack_url": "https://github.com/Trysac/l35-blender-assets-as-code/releases/tag/v1.0.0",
+  "source": {
+    "file": "SM_NAT_stump_a.glb",
+    "repo": "https://github.com/Trysac/l35-blender-assets-as-code",
+    "tag": "v1.0.0",
+    "sha256": "1ef8afc6a7596aecdacba498ec22501a264158bb45455b82cc97b9b8a9a913a8"
+  }
+}

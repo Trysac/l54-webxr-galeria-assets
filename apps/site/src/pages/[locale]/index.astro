@@ -1,0 +1,87 @@
+---
+import Showcase from '../../layouts/Showcase.astro';
+import Viewer from '../../components/Viewer.astro';
+import { LOCALES, t, type Locale } from '../../i18n/index.ts';
+import { loadAssets } from '../../lib/assets.ts';
+import { int, kb } from '../../lib/format.ts';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+const locale = Astro.params.locale as Locale;
+const assets = loadAssets();
+const featured = assets.find((a) => a.id === 'sie-well') ?? assets[0];
+const kits = ['NAT', 'SIE', 'CMP'] as const;
+const href = (p: string) => `/${locale}/${p}`;
+const countTemplate = t(locale, 'home.count', { n: '{n}' });
+---
+
+<Showcase
+  locale={locale}
+  title={t(locale, 'site.name')}
+  description={t(locale, 'site.tagline')}
+  path=""
+  current="gallery"
+  jsonLd={[
+    {
+      '@context': 'https://schema.org',
+      '@type': 'CollectionPage',
+      name: t(locale, 'site.name'),
+      inLanguage: locale,
+      hasPart: assets.map((a) => ({ '@type': '3DModel', name: a.name[locale] })),
+    },
+  ]}
+>
+  <section class="hero" aria-labelledby="title">
+    <div>
+      <h1 id="title">{t(locale, 'site.tagline')}</h1>
+      <p class="lead">{t(locale, 'home.lead')}</p>
+      <p>
+        <a href={href(`assets/${featured?.id ?? ''}/`)}>{featured?.name[locale]}</a> ·
+        <a href={href('vr-room/')}>{t(locale, 'nav.room')}</a> ·
+        <a href={href('component/')}>{t(locale, 'nav.component')}</a>
+      </p>
+    </div>
+    {
+      featured && (
+        <div>
+          <h2 class="visually-hidden">{t(locale, 'home.featured')}</h2>
+          <Viewer asset={featured} locale={locale} eager />
+        </div>
+      )
+    }
+  </section>
+
+  <h2 id="all">{t(locale, 'home.all', { n: assets.length })}</h2>
+  <div class="chips" role="group" aria-label={t(locale, 'home.filter')} data-filter hidden>
+    <button type="button" class="chip" data-kit-filter="all" aria-pressed="true">
+      {t(locale, 'home.filterAll')}
+    </button>
+    {
+      kits.map((k) => (
+        <button type="button" class="chip" data-kit-filter={k} aria-pressed="false">
+          {t(locale, `kit.${k}`)}
+        </button>
+      ))
+    }
+  </div>
+  <p class="muted" role="status" data-count={countTemplate}>{t(locale, 'home.count', { n: assets.length })}</p>
+  <ul class="grid" aria-labelledby="all">
+    {
+      assets.map((a) => (
+        <li class="card" data-kit={a.kit}>
+          <img src={`/${a.files.poster}`} alt="" width="800" height="800" loading="lazy" decoding="async" />
+          <a href={href(`assets/${a.id}/`)}>{a.name[locale]}</a>
+          <span class="tag">{t(locale, `kit.${a.kit}`)}</span>
+          <p class="meta">
+            {t(locale, 'card.tris', { n: int(a.stats.triangles, locale) })} ·{' '}
+            {t(locale, 'card.size', { kb: kb(a.stats.bytes, locale) })}
+          </p>
+        </li>
+      ))
+    }
+  </ul>
+</Showcase>
+<script>
+  import '../../scripts/filter.ts';
+</script>

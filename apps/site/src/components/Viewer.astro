@@ -1,0 +1,39 @@
+---
+/** Server-rendered <xr-asset-viewer>: the poster and data render without JS; the element upgrades. */
+import type { XRAsset } from '../lib/schema.ts';
+import type { Locale } from '../i18n/index.ts';
+import { realSizeAttr } from '../lib/format.ts';
+
+interface Props {
+  asset: XRAsset;
+  locale: Locale;
+  vr?: boolean;
+  eager?: boolean;
+}
+const { asset, locale, vr = true, eager = false } = Astro.props;
+const p = (f: string) => `/${f}`;
+---
+
+<xr-asset-viewer
+  lang={locale}
+  src={p(asset.files.glb)}
+  poster={p(asset.files.poster)}
+  usdz={p(asset.files.usdz)}
+  alt={asset.alt[locale]}
+  real-size={realSizeAttr(asset.real_size_m)}
+  min-scale="0.25"
+  max-scale="4"
+  vr={vr ? '' : undefined}
+>
+  <img
+    src={p(asset.files.poster)}
+    alt={asset.alt[locale]}
+    width="800"
+    height="800"
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+  />
+</xr-asset-viewer>
+<script>
+  import '../scripts/viewer.ts';
+</script>

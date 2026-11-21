@@ -1,0 +1,39 @@
+{
+  "schema": "xr-asset.v1",
+  "id": "nat-tree-pine",
+  "family": "L35",
+  "kit": "NAT",
+  "name": {
+    "es": "Pino",
+    "en": "Pine"
+  },
+  "alt": {
+    "es": "Pino low-poly estilizado: tronco marrón facetado bajo tres conos verde oscuro apilados.",
+    "en": "Stylised low-poly pine: a brown faceted trunk under three stacked dark green cones."
+  },
+  "files": {
+    "glb": "assets/nat-tree-pine.glb",
+    "usdz": "assets/nat-tree-pine.usdz",
+    "poster": "assets/nat-tree-pine.avif"
+  },
+  "stats": {
+    "triangles": 68,
+    "bytes": 8384,
+    "bytes_source": 22260,
+    "textures": 1,
+    "materials": 1
+  },
+  "real_size_m": {
+    "x": 4.141,
+    "y": 6,
+    "z": 4.053
+  },
+  "license": "CC0-1.0",
+  "pack_url": "https://github.com/Trysac/l35-blender-assets-as-code/releases/tag/v1.0.0",
+  "source": {
+    "file": "SM_NAT_tree_pine_a.glb",
+    "repo": "https://github.com/Trysac/l35-blender-assets-as-code",
+    "tag": "v1.0.0",
+    "sha256": "545231de278becbfff47b382b3ef33bb39ad2516977b0f8cb6c86c3f67343f0a"
+  }
+}

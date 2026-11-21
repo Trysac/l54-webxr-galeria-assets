@@ -1,0 +1,82 @@
+---
+import Showcase from '../../../layouts/Showcase.astro';
+import Viewer from '../../../components/Viewer.astro';
+import { LOCALES, t, type Locale } from '../../../i18n/index.ts';
+import { loadAssets } from '../../../lib/assets.ts';
+import { dims, int, kb, pct } from '../../../lib/format.ts';
+import type { XRAsset } from '../../../lib/schema.ts';
+
+export function getStaticPaths() {
+  const assets = loadAssets();
+  return LOCALES.flatMap((locale) => assets.map((asset) => ({ params: { locale, id: asset.id }, props: { asset } })));
+}
+interface Props {
+  asset: XRAsset;
+}
+const locale = Astro.params.locale as Locale;
+const { asset } = Astro.props;
+const abs = (p: string) => new URL(p, Astro.site).toString();
+const saved = 100 * (1 - asset.stats.bytes / asset.stats.bytes_source);
+---
+
+<Showcase
+  locale={locale}
+  title={asset.name[locale]}
+  description={asset.alt[locale]}
+  path={`assets/${asset.id}/`}
+  current="gallery"
+  image={`/og/${asset.id}.png`}
+  jsonLd={[
+    {
+      '@context': 'https://schema.org',
+      '@type': '3DModel',
+      name: asset.name[locale],
+      description: asset.alt[locale],
+      inLanguage: locale,
+      license: 'https://creativecommons.org/publicdomain/zero/1.0/',
+      image: abs(`/${asset.files.poster}`),
+      encoding: [
+        { '@type': 'MediaObject', contentUrl: abs(`/${asset.files.glb}`), encodingFormat: 'model/gltf-binary' },
+        { '@type': 'MediaObject', contentUrl: abs(`/${asset.files.usdz}`), encodingFormat: 'model/vnd.usdz+zip' },
+      ],
+    },
+  ]}
+>
+  <p><a href={`/${locale}/`}>← {t(locale, 'asset.back')}</a></p>
+  <div class="detail">
+    <div>
+      <h1>{asset.name[locale]}</h1>
+      <Viewer asset={asset} locale={locale} eager />
+      <p class="muted">{t(locale, 'asset.static')}</p>
+    </div>
+    <div>
+      <h2>{t(locale, 'asset.data')}</h2>
+      <dl class="data">
+        <dt>{t(locale, 'asset.kit')}</dt>
+        <dd>{t(locale, `kit.${asset.kit}`)}</dd>
+        <dt>{t(locale, 'asset.triangles')}</dt>
+        <dd>{int(asset.stats.triangles, locale)}</dd>
+        <dt>{t(locale, 'asset.bytes')}</dt>
+        <dd>{kb(asset.stats.bytes, locale)} KB (−{pct(saved, locale)})</dd>
+        <dt>{t(locale, 'asset.before')}</dt>
+        <dd>{kb(asset.stats.bytes_source, locale)} KB</dd>
+        <dt>{t(locale, 'asset.textures')}</dt>
+        <dd>{asset.stats.textures}</dd>
+        <dt>{t(locale, 'asset.materials')}</dt>
+        <dd>{asset.stats.materials}</dd>
+        <dt>{t(locale, 'asset.realSize')}</dt>
+        <dd>{dims(asset.real_size_m, locale)}</dd>
+        <dt>{t(locale, 'asset.license')}</dt>
+        <dd>
+          <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener noreferrer">{asset.license}</a>
+        </dd>
+      </dl>
+      <h2>{t(locale, 'asset.downloads')}</h2>
+      <ul>
+        <li><a href={`/${asset.files.glb}`} download>{t(locale, 'asset.glb')}</a></li>
+        <li><a href={`/${asset.files.usdz}`} download>{t(locale, 'asset.usdz')}</a></li>
+        <li>{t(locale, 'asset.pack', { tag: asset.source.tag })} ({asset.source.file})</li>
+      </ul>
+    </div>
+  </div>
+</Showcase>

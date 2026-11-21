@@ -1,0 +1,39 @@
+{
+  "schema": "xr-asset.v1",
+  "id": "cmp-map-table",
+  "family": "L35",
+  "kit": "CMP",
+  "name": {
+    "es": "Mesa de mapas",
+    "en": "Map table"
+  },
+  "alt": {
+    "es": "Mesa de madera de patas abiertas con un mapa de papel y una taza pequeña encima.",
+    "en": "Wooden table on splayed legs with a paper map and a small mug on top."
+  },
+  "files": {
+    "glb": "assets/cmp-map-table.glb",
+    "usdz": "assets/cmp-map-table.usdz",
+    "poster": "assets/cmp-map-table.avif"
+  },
+  "stats": {
+    "triangles": 104,
+    "bytes": 8656,
+    "bytes_source": 24252,
+    "textures": 1,
+    "materials": 1
+  },
+  "real_size_m": {
+    "x": 1.4,
+    "y": 0.957,
+    "z": 0.75
+  },
+  "license": "CC0-1.0",
+  "pack_url": "https://github.com/Trysac/l35-blender-assets-as-code/releases/tag/v1.0.0",
+  "source": {
+    "file": "SM_CMP_map_table_a.glb",
+    "repo": "https://github.com/Trysac/l35-blender-assets-as-code",
+    "tag": "v1.0.0",
+    "sha256": "8015eb92a6916716d1b6fee74f89d3e3e4c72444c68faeee8870f92ea09b0986"
+  }
+}

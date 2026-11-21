@@ -1,0 +1,41 @@
+---
+/** Accessibility statement (common sheet §2.5; plays the role of u389-a11y-statement-gen, ADR 0001). */
+import Showcase from '../../layouts/Showcase.astro';
+import { LOCALES, t, type Locale } from '../../i18n/index.ts';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+const locale = Astro.params.locale as Locale;
+const es = locale === 'es';
+const done = es
+  ? [
+      'Objetivo: WCAG 2.2 nivel AA. axe-core revisa cada ruta y estado (visor abierto, filtro aplicado) en cada validación.',
+      'Todo se opera con teclado: el visor 3D gira con las flechas, acerca con + y −, y vuelve con Inicio.',
+      'Cada modelo tiene una descripción alternativa; la imagen y los datos están siempre disponibles, también sin WebGL.',
+      'Las instrucciones de RA y RV se leen en texto antes de entrar en la sesión.',
+      'La autorrotación se desactiva si prefieres movimiento reducido.',
+      'Contraste AA comprobado para todas las parejas de color de texto y fondo, en tema claro y oscuro.',
+    ]
+  : [
+      'Target: WCAG 2.2 level AA. axe-core checks every route and state (viewer open, filter applied) on every validation.',
+      'Everything works with a keyboard: the 3D viewer turns with the arrow keys, zooms with + and −, and resets with Home.',
+      'Every model has an alt description; the picture and data are always there, also without WebGL.',
+      'AR and VR instructions are written out before you enter the session.',
+      'Auto-rotation stops if you prefer reduced motion.',
+      'AA contrast checked for every text and background colour pair, in light and dark themes.',
+    ];
+const limits = es
+  ? ['Las sesiones inmersivas (RA y RV) dependen de gestos y del espacio físico; la vista 3D y los datos son la alternativa equivalente.']
+  : ['Immersive sessions (AR and VR) rely on gestures and physical space; the 3D view and the data are the equivalent alternative.'];
+---
+
+<Showcase locale={locale} title={t(locale, 'a11y.title')} description={done[0] ?? ''} path="accessibility/">
+  <div class="prose">
+    <h1>{t(locale, 'a11y.title')}</h1>
+    <ul>{done.map((d) => <li>{d}</li>)}</ul>
+    <h2>{es ? 'Limitaciones conocidas' : 'Known limitations'}</h2>
+    <ul>{limits.map((d) => <li>{d}</li>)}</ul>
+    <p>{es ? 'Revisado el 2026-11-21.' : 'Reviewed on 2026-11-21.'}</p>
+  </div>
+</Showcase>

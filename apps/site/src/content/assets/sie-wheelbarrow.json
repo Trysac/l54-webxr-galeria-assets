@@ -1,0 +1,39 @@
+{
+  "schema": "xr-asset.v1",
+  "id": "sie-wheelbarrow",
+  "family": "L35",
+  "kit": "SIE",
+  "name": {
+    "es": "Carretilla",
+    "en": "Wheelbarrow"
+  },
+  "alt": {
+    "es": "Carretilla de madera con caja, una rueda y dos mangos largos.",
+    "en": "Wooden wheelbarrow with a box tray, one wheel and two long handles."
+  },
+  "files": {
+    "glb": "assets/sie-wheelbarrow.glb",
+    "usdz": "assets/sie-wheelbarrow.usdz",
+    "poster": "assets/sie-wheelbarrow.avif"
+  },
+  "stats": {
+    "triangles": 96,
+    "bytes": 8592,
+    "bytes_source": 23468,
+    "textures": 1,
+    "materials": 1
+  },
+  "real_size_m": {
+    "x": 1.584,
+    "y": 0.68,
+    "z": 0.6
+  },
+  "license": "CC0-1.0",
+  "pack_url": "https://github.com/Trysac/l35-blender-assets-as-code/releases/tag/v1.0.0",
+  "source": {
+    "file": "SM_SIE_wheelbarrow_a.glb",
+    "repo": "https://github.com/Trysac/l35-blender-assets-as-code",
+    "tag": "v1.0.0",
+    "sha256": "f9875f44926ccd198994209bb1b398df279297bbee4f5d8f3dd994eeea71150f"
+  }
+}

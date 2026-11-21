@@ -1,0 +1,39 @@
+{
+  "schema": "xr-asset.v1",
+  "id": "sie-cantaro",
+  "family": "L35",
+  "kit": "SIE",
+  "name": {
+    "es": "Cántaro",
+    "en": "Clay jug"
+  },
+  "alt": {
+    "es": "Cántaro de terracota de panza ancha y facetada, con cuello estrecho de borde oscuro.",
+    "en": "Terracotta jug with a wide faceted belly and a narrow neck with a dark rim."
+  },
+  "files": {
+    "glb": "assets/sie-cantaro.glb",
+    "usdz": "assets/sie-cantaro.usdz",
+    "poster": "assets/sie-cantaro.avif"
+  },
+  "stats": {
+    "triangles": 136,
+    "bytes": 9368,
+    "bytes_source": 26776,
+    "textures": 1,
+    "materials": 1
+  },
+  "real_size_m": {
+    "x": 0.436,
+    "y": 0.6,
+    "z": 0.425
+  },
+  "license": "CC0-1.0",
+  "pack_url": "https://github.com/Trysac/l35-blender-assets-as-code/releases/tag/v1.0.0",
+  "source": {
+    "file": "SM_SIE_cantaro_a.glb",
+    "repo": "https://github.com/Trysac/l35-blender-assets-as-code",
+    "tag": "v1.0.0",
+    "sha256": "5b35a881fccdff790c15a5b7f8b1d2e0961d52c5a54397b4d121eee4f2ed53e0"
+  }
+}

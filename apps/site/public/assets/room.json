@@ -1,0 +1,50 @@
+[
+  {
+    "src": "nat-tree-pine.glb",
+    "label": "Pine"
+  },
+  {
+    "src": "nat-bush-flowering.glb",
+    "label": "Flowering bush"
+  },
+  {
+    "src": "nat-rock-medium.glb",
+    "label": "Medium rock"
+  },
+  {
+    "src": "nat-stump.glb",
+    "label": "Stump"
+  },
+  {
+    "src": "sie-well.glb",
+    "label": "Well"
+  },
+  {
+    "src": "sie-bench.glb",
+    "label": "Bench"
+  },
+  {
+    "src": "sie-cantaro.glb",
+    "label": "Clay jug"
+  },
+  {
+    "src": "sie-wheelbarrow.glb",
+    "label": "Wheelbarrow"
+  },
+  {
+    "src": "cmp-tent.glb",
+    "label": "Tent"
+  },
+  {
+    "src": "cmp-campfire.glb",
+    "label": "Campfire"
+  },
+  {
+    "src": "cmp-lantern.glb",
+    "label": "Lantern"
+  },
+  {
+    "src": "cmp-map-table.glb",
+    "label": "Map table"
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "schema": "xr-asset.v1",
+  "id": "sie-bench",
+  "family": "L35",
+  "kit": "SIE",
+  "name": {
+    "es": "Banca",
+    "en": "Bench"
+  },
+  "alt": {
+    "es": "Banca de madera con asiento de tablas y respaldo, apoyada en dos bloques de piedra.",
+    "en": "Wooden bench with a plank seat and a backrest, resting on two stone blocks."
+  },
+  "files": {
+    "glb": "assets/sie-bench.glb",
+    "usdz": "assets/sie-bench.usdz",
+    "poster": "assets/sie-bench.avif"
+  },
+  "stats": {
+    "triangles": 72,
+    "bytes": 8136,
+    "bytes_source": 22160,
+    "textures": 1,
+    "materials": 1
+  },
+  "real_size_m": {
+    "x": 1.6,
+    "y": 0.9,
+    "z": 0.42
+  },
+  "license": "CC0-1.0",
+  "pack_url": "https://github.com/Trysac/l35-blender-assets-as-code/releases/tag/v1.0.0",
+  "source": {
+    "file": "SM_SIE_bench_a.glb",
+    "repo": "https://github.com/Trysac/l35-blender-assets-as-code",
+    "tag": "v1.0.0",
+    "sha256": "7aee2f1ecad94cc7a807c2c2570ce7bb3ef31b044bd693fb25fd4a75f93a465c"
+  }
+}
