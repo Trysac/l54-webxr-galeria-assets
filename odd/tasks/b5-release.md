@@ -13,8 +13,8 @@ Runner: `pnpm run ci`
 | ID | Task | Specs | Route | Status | Commit |
 |---|---|---|---|---|---|
 | T1 | Site EN/ES, SEO files, licences, privacy, accessibility | S1 | inline | done | 761635e |
-| T2 | README EN/ES, docs, ADRs | S1 | inline | done |  |
-| T3 | Three independent reviews | S2 | delegated | done (docs/reviews/) |  |
+| T2 | README EN/ES, docs, ADRs | S1 | inline | done | 2b8c5c4 |
+| T3 | Three independent reviews | S2 | delegated | done (docs/reviews/) | v1.0.0 |
 | T4 | Cloudflare deploy | S1 | user | needs-miguel (handoff item 4) |  |
 | T5 | npm publication | S1 | user | needs-miguel (handoff item 5) |  |
 | T6 | English review | S1 | user | needs-miguel (handoff item 7) |  |

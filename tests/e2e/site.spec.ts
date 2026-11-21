@@ -206,16 +206,47 @@ test('phone layout: no horizontal scroll, viewer fits @mobile', async ({ page })
   }
 });
 
-test('3D view renders the same picture (visual)', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
-  await recordEvents(page);
-  await page.setViewportSize({ width: 1280, height: 1100 });
-  await page.goto('/en/assets/sie-well/');
-  await page.getByRole('button', { name: 'View in 3D' }).click();
-  await waitForEvent(page, 'xr-ready');
-  await page.waitForTimeout(500);
-  await expect(page.getByRole('img', { name: /3D view of/ })).toHaveScreenshot('sie-well-3d.png');
-});
+for (const locale of ['en', 'es'] as const) {
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`gallery looks the same: ${locale}, ${scheme} (visual)`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+      await page.setViewportSize({ width: 1280, height: 900 });
+      await page.goto(`/${locale}/`);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page).toHaveScreenshot(`gallery-${locale}-${scheme}.png`, {
+        maxDiffPixelRatio: 0.001,
+      });
+    });
+  }
+}
+
+// L54 §7: the 3D mode of every asset, 0.5 % tolerance (the default in playwright.config.ts).
+const ASSET_IDS = [
+  'nat-bush-flowering',
+  'nat-rock-medium',
+  'nat-stump',
+  'nat-tree-pine',
+  'sie-bench',
+  'sie-cantaro',
+  'sie-well',
+  'sie-wheelbarrow',
+  'cmp-campfire',
+  'cmp-lantern',
+  'cmp-map-table',
+  'cmp-tent',
+];
+for (const id of ASSET_IDS) {
+  test(`3D view renders the same picture: ${id} (visual)`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
+    await recordEvents(page);
+    await page.setViewportSize({ width: 1280, height: 1100 });
+    await page.goto(`/en/assets/${id}/`);
+    await page.getByRole('button', { name: 'View in 3D' }).click();
+    await waitForEvent(page, 'xr-ready');
+    await page.waitForTimeout(500);
+    await expect(page.getByRole('img', { name: /3D view of/ })).toHaveScreenshot(`${id}-3d.png`);
+  });
+}
 
 test('SEO files and 404', async ({ page, request }) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();

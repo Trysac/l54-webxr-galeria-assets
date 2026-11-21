@@ -13,7 +13,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { Document, NodeIO, type Primitive } from '@gltf-transform/core';
+import { Document, Logger, NodeIO, type Primitive } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import {
   dedup,
@@ -39,26 +39,73 @@ const REPORT = join(root, 'assets', 'report.json');
 const check = process.argv.includes('--check');
 
 const io = new NodeIO()
+  .setLogger(new Logger(Logger.Verbosity.WARN))
   .registerExtensions(ALL_EXTENSIONS)
   .registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
 
+/** Quick Look file budget per asset (the glTF budget of L54 §3 applied to the USDZ too). */
+const USDZ_BUDGET = 1_500_000;
+
 const sha256 = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
 
-/** World-space triangles of every primitive merged into one mesh (for USDZ). */
+/**
+ * World-space triangles of every primitive in the default scene, merged into one mesh (for USDZ).
+ * Normals use the inverse-transpose of the node matrix (right under non-uniform scale), and
+ * mirrored nodes (negative determinant) get their winding flipped so no face disappears
+ * (code review CR-14). Only TRIANGLES primitives and a single palette texture are accepted.
+ */
 function meshData(doc: Document): MeshData {
   const positions: number[] = [];
   const normals: number[] = [];
   const uvs: number[] = [];
   const indices: number[] = [];
-  for (const node of doc.getRoot().listNodes()) {
+  const scene = doc.getRoot().getDefaultScene() ?? doc.getRoot().listScenes()[0];
+  if (!scene) throw new Error('no scene');
+  if (doc.getRoot().listTextures().length !== 1) throw new Error('expected exactly one texture');
+  scene.traverse((node) => {
     const mesh = node.getMesh();
-    if (!mesh) continue;
+    if (!mesh) return;
     const m = node.getWorldMatrix();
     for (const prim of mesh.listPrimitives()) {
+      if (prim.getMode() !== 4) throw new Error('only TRIANGLES primitives are supported');
       appendPrimitive(prim, m, positions, normals, uvs, indices);
     }
-  }
+  });
   return { positions, normals, uvs, indices };
+}
+
+/** Upper-left 3x3 of a column-major 4x4 matrix: its determinant and inverse-transpose. */
+export function normalMatrix(m: readonly number[]): { det: number; n: number[] } {
+  const at = (i: number) => m[i] ?? 0;
+  const [a, b, c, d, e, f, g, h, i] = [
+    at(0),
+    at(4),
+    at(8),
+    at(1),
+    at(5),
+    at(9),
+    at(2),
+    at(6),
+    at(10),
+  ];
+  const A = e * i - f * h;
+  const B = -(d * i - f * g);
+  const C = d * h - e * g;
+  const det = a * A + b * B + c * C;
+  const k = det === 0 ? 0 : 1 / det;
+  // Inverse-transpose = cofactor matrix / det, returned row-major (r0c0, r0c1, ...).
+  const n = [
+    A * k,
+    B * k,
+    C * k,
+    -(b * i - c * h) * k,
+    (a * i - c * g) * k,
+    -(a * h - b * g) * k,
+    (b * f - c * e) * k,
+    -(a * f - c * d) * k,
+    (a * e - b * d) * k,
+  ];
+  return { det, n };
 }
 
 function appendPrimitive(
@@ -78,6 +125,8 @@ function appendPrimitive(
   const n: number[] = [0, 0, 0];
   const t: number[] = [0, 0];
   const at = (i: number) => m[i] ?? 0;
+  const { det, n: nm } = normalMatrix(m);
+  const q = (i: number) => nm[i] ?? 0;
   for (let i = 0; i < pos.getCount(); i++) {
     pos.getElement(i, p);
     nor.getElement(i, n);
@@ -89,16 +138,20 @@ function appendPrimitive(
       at(2) * x + at(6) * y + at(10) * z + at(14),
     );
     const [a = 0, b = 0, c = 0] = n;
-    const nx = at(0) * a + at(4) * b + at(8) * c;
-    const ny = at(1) * a + at(5) * b + at(9) * c;
-    const nz = at(2) * a + at(6) * b + at(10) * c;
+    const nx = q(0) * a + q(1) * b + q(2) * c;
+    const ny = q(3) * a + q(4) * b + q(5) * c;
+    const nz = q(6) * a + q(7) * b + q(8) * c;
     const len = Math.hypot(nx, ny, nz) || 1;
     normals.push(nx / len, ny / len, nz / len);
     uvs.push(t[0] ?? 0, t[1] ?? 0);
   }
   const idx = prim.getIndices();
   const count = idx ? idx.getCount() : pos.getCount();
-  for (let i = 0; i < count; i++) indices.push(base + (idx ? idx.getScalar(i) : i));
+  for (let i = 0; i + 2 < count; i += 3) {
+    const tri = [0, 1, 2].map((k) => base + (idx ? idx.getScalar(i + k) : i + k));
+    if (det < 0) tri.reverse();
+    indices.push(...tri);
+  }
 }
 
 function triangles(doc: Document): number {
@@ -161,6 +214,8 @@ export async function buildOne(s: Source): Promise<Built> {
   const texture = source.getRoot().listTextures()[0]?.getImage();
   if (!texture) throw new Error(`${s.file}: no palette texture`);
   const usdzBytes = usdz(meshData(source), s.id, texture);
+  if (usdzBytes.byteLength > USDZ_BUDGET)
+    throw new Error(`${s.id}.usdz is over ${String(USDZ_BUDGET)} bytes`);
 
   const doc = await io.readBinary(sourceBytes);
   await doc.transform(

@@ -69,7 +69,8 @@ function jsGraph(entries: string[], fromFile: string): { initial: Set<string>; l
     }
   };
   visit(entries, initial, fromFile);
-  visit(dynamic.splice(0), lazy, fromFile);
+  // Follow import() chains until no new chunk appears (code review CR-15).
+  while (dynamic.length) visit(dynamic.splice(0), lazy, fromFile);
   for (const f of initial) lazy.delete(f);
   return { initial, lazy };
 }
@@ -152,7 +153,7 @@ for (const file of htmlFiles) {
   const jsGz = [...initial].reduce((n, f) => n + gz(readFileSync(f)), 0);
   const lazyGz = [...lazy].reduce((n, f) => n + gz(readFileSync(f)), 0);
   const htmlGz = gz(html);
-  const hasViewer = /<xr-(asset-viewer|showroom)\s[^>]*\ssrc=/.test(html);
+  const hasViewer = /<xr-(asset-viewer|showroom)\b[^>]*\ssrc=/.test(html);
   report[rel] = {
     html_gz: kb(htmlGz),
     css_gz: kb(cssGz),
@@ -165,7 +166,10 @@ for (const file of htmlFiles) {
   if (jsGz > limit * 1024)
     problems.push(`${rel}: JS on arrival ${String(kb(jsGz))} KB gz > ${String(limit)} KB`);
   if (hasViewer) {
-    if (lazy.size === 0) problems.push(`${rel}: three.js is not lazy-loaded`);
+    // three.js must be in a lazy chunk and absent from what loads on arrival.
+    const three = (f: string) => readFileSync(f, 'utf8').includes('THREE.WebGLRenderer');
+    if (![...lazy].some(three) || [...initial].some(three))
+      problems.push(`${rel}: three.js is not lazy-loaded`);
     if (jsGz + lazyGz > 180 * 1024)
       problems.push(`${rel}: viewer JS ${String(kb(jsGz + lazyGz))} KB gz > 180 KB`);
     if (jsGz + lazyGz + largestGlb > 250 * 1024)

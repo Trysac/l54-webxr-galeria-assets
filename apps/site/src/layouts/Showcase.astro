@@ -3,7 +3,8 @@
 import '../styles/site.css';
 import { THEME_INIT } from '../scripts/theme-init.ts';
 import { safeJsonLd } from '../lib/jsonld.ts';
-import { REPO_URL, t, type Locale } from '../i18n/index.ts';
+import { REPO_PUBLIC, REPO_URL, t, type Locale } from '../i18n/index.ts';
+import { SHOWCASE } from '../../showcase.config.ts';
 
 interface Props {
   locale: Locale;
@@ -64,7 +65,7 @@ const nav: { id: NonNullable<Props['current']>; path: string; label: string }[] 
     <meta property="og:url" content={abs(href(locale, path))} />
     <meta property="og:image" content={abs(image)} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0b6b66" />
+    <meta name="theme-color" content={SHOWCASE.accent} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <script type="application/ld+json" set:html={safeJsonLd(ld)} />
     <script is:inline set:html={THEME_INIT} />
@@ -125,9 +126,11 @@ const nav: { id: NonNullable<Props['current']>; path: string; label: string }[] 
         <p class="muted">{t(locale, 'site.tagline')}</p>
         <p class="muted">{t(locale, 'footer.made')}</p>
         <p class="links">
-          <a href={REPO_URL} rel="noopener noreferrer">
-            {t(locale, 'footer.repo')}
-          </a>
+          {REPO_PUBLIC && (
+            <a href={REPO_URL} rel="noopener noreferrer">
+              {t(locale, 'footer.repo')}
+            </a>
+          )}
           <a href={href(locale, 'licenses/')}>{t(locale, 'footer.licenses')}</a>
           <a href={href(locale, 'privacy/')}>{t(locale, 'footer.privacy')}</a>
           <a href={href(locale, 'accessibility/')}>{t(locale, 'footer.a11y')}</a>

@@ -17,5 +17,5 @@ WebKit and iPhone 14 run with `E2E_ENGINES=all`; Firefox runs on the engine runn
 
 ## Consequences
 
-AR place/move/photo, VR teleport, snap turn and grab are regression-tested. fps on real hardware
+AR place, two-finger scale and rotate, photo and exit; VR teleport, snap turn, grab with a controller and select with a hand pinch are regression-tested. fps on real hardware
 and a real-device pass are `needs-miguel`; the README says "VR tested on an emulator" until then.

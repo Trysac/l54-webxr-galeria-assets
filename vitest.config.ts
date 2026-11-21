@@ -15,6 +15,8 @@ export default defineConfig({
         'packages/xr-asset-viewer/src/orbit.ts',
         'packages/xr-asset-viewer/src/room.ts',
         'packages/xr-asset-viewer/src/i18n.ts',
+        'packages/xr-asset-viewer/src/url.ts',
+        'packages/xr-asset-viewer/src/session-init.ts',
         'packages/tokens/src/contrast.ts',
         'scripts/assets/zip.ts',
         'scripts/assets/usdz.ts',

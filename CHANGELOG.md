@@ -15,3 +15,10 @@
   made, licences, privacy, accessibility; sitemap, robots, llms.txt, Open Graph cards.
 - Local gates: `make ci`, `make e2e` (Playwright, axe, IWER sessions), `make eval` (first frame on
   slow 4G, Lighthouse), devlog and development report.
+
+### Changed after the independent reviews
+
+- XR sessions are requested inside the click (user activation); the AR photo is read inside the XR
+  frame; overlay controls and gestures no longer place the model; sessions always clean up.
+- URL allow-list for the element's attributes and the room catalog; `worker-src 'self'`.
+- `showcase.config.ts`, external link check, 16 visual captures, IWER sessions in `make ci`.

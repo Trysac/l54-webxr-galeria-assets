@@ -17,22 +17,22 @@
     ],
     "runs_ms": {
       "sie-well": [
-        1250,
-        1262,
-        1249
+        1257,
+        1267,
+        1273
       ],
       "nat-bush-flowering": [
-        1273,
-        1247,
-        1295
+        1280,
+        1305,
+        1288
       ],
       "cmp-campfire": [
-        1269,
-        1283,
-        1281
+        1284,
+        1309,
+        1276
       ]
     },
-    "median_ms": 1269,
+    "median_ms": 1280,
     "target_ms": 1500,
     "network": "slow 4G (1.6 Mbps, 150 ms RTT), SwiftShader"
   },
@@ -46,10 +46,10 @@
         "accessibility": 100,
         "best_practices": 100,
         "seo": 100,
-        "lcp_ms": 1671,
+        "lcp_ms": 1674,
         "cls": 0.06584825389579575,
-        "tbt_ms": 55,
-        "bytes": 138657,
+        "tbt_ms": 80,
+        "bytes": 139240,
         "lighthouse": "13.6.0",
         "runs": 3
       },
@@ -58,10 +58,10 @@
         "accessibility": 100,
         "best_practices": 100,
         "seo": 100,
-        "lcp_ms": 1510,
-        "cls": 0.01339710851561689,
-        "tbt_ms": 18,
-        "bytes": 91068,
+        "lcp_ms": 1508,
+        "cls": 0.014553894380635927,
+        "tbt_ms": 7,
+        "bytes": 91672,
         "lighthouse": "13.6.0",
         "runs": 3
       },
@@ -70,10 +70,10 @@
         "accessibility": 100,
         "best_practices": 100,
         "seo": 100,
-        "lcp_ms": 1505,
-        "cls": 0.06689442095348051,
-        "tbt_ms": 45,
-        "bytes": 89361,
+        "lcp_ms": 1511,
+        "cls": 0.06568673606179568,
+        "tbt_ms": 12,
+        "bytes": 89950,
         "lighthouse": "13.6.0",
         "runs": 3
       },
@@ -82,10 +82,10 @@
         "accessibility": 100,
         "best_practices": 100,
         "seo": 100,
-        "lcp_ms": 754,
+        "lcp_ms": 752,
         "cls": 0.05795000472443967,
         "tbt_ms": 0,
-        "bytes": 68439,
+        "bytes": 68393,
         "lighthouse": "13.6.0",
         "runs": 3
       },
@@ -94,10 +94,10 @@
         "accessibility": 100,
         "best_practices": 100,
         "seo": 100,
-        "lcp_ms": 754,
+        "lcp_ms": 753,
         "cls": 0.000951274788490663,
         "tbt_ms": 0,
-        "bytes": 68408,
+        "bytes": 68379,
         "lighthouse": "13.6.0",
         "runs": 3
       }
@@ -113,91 +113,91 @@
         "viewer_js_gz": 0
       },
       "en/about/index.html": {
-        "html_gz": 2.6,
+        "html_gz": 2.5,
         "css_gz": 2.3,
         "js_gz": 0.3,
         "viewer_js_gz": 0.3
       },
       "en/accessibility/index.html": {
-        "html_gz": 2.1,
+        "html_gz": 2,
         "css_gz": 2.3,
         "js_gz": 0.3,
         "viewer_js_gz": 0.3
       },
       "en/assets/cmp-campfire/index.html": {
-        "html_gz": 2.4,
+        "html_gz": 2.3,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "en/assets/cmp-lantern/index.html": {
-        "html_gz": 2.4,
+        "html_gz": 2.3,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "en/assets/cmp-map-table/index.html": {
-        "html_gz": 2.4,
+        "html_gz": 2.3,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "en/assets/cmp-tent/index.html": {
-        "html_gz": 2.4,
+        "html_gz": 2.3,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "en/assets/nat-bush-flowering/index.html": {
         "html_gz": 2.4,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "en/assets/nat-rock-medium/index.html": {
-        "html_gz": 2.4,
+        "html_gz": 2.3,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "en/assets/nat-stump/index.html": {
-        "html_gz": 2.4,
+        "html_gz": 2.3,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "en/assets/nat-tree-pine/index.html": {
-        "html_gz": 2.4,
+        "html_gz": 2.3,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "en/assets/sie-bench/index.html": {
-        "html_gz": 2.4,
+        "html_gz": 2.3,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "en/assets/sie-cantaro/index.html": {
-        "html_gz": 2.4,
+        "html_gz": 2.3,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "en/assets/sie-well/index.html": {
-        "html_gz": 2.4,
+        "html_gz": 2.3,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "en/assets/sie-wheelbarrow/index.html": {
-        "html_gz": 2.4,
+        "html_gz": 2.3,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "en/component/index.html": {
-        "html_gz": 2.5,
+        "html_gz": 2.4,
         "css_gz": 2.3,
         "js_gz": 0.3,
         "viewer_js_gz": 0.3
@@ -205,8 +205,8 @@
       "en/index.html": {
         "html_gz": 2.7,
         "css_gz": 2.3,
-        "js_gz": 11.6,
-        "viewer_js_gz": 173.4
+        "js_gz": 12.2,
+        "viewer_js_gz": 174.7
       },
       "en/licenses/index.html": {
         "html_gz": 2.2,
@@ -223,17 +223,17 @@
       "en/vr-room/index.html": {
         "html_gz": 2.1,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "es/about/index.html": {
-        "html_gz": 2.7,
+        "html_gz": 2.6,
         "css_gz": 2.3,
         "js_gz": 0.3,
         "viewer_js_gz": 0.3
       },
       "es/accessibility/index.html": {
-        "html_gz": 2.2,
+        "html_gz": 2.1,
         "css_gz": 2.3,
         "js_gz": 0.3,
         "viewer_js_gz": 0.3
@@ -241,77 +241,77 @@
       "es/assets/cmp-campfire/index.html": {
         "html_gz": 2.4,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "es/assets/cmp-lantern/index.html": {
         "html_gz": 2.4,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "es/assets/cmp-map-table/index.html": {
         "html_gz": 2.4,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "es/assets/cmp-tent/index.html": {
         "html_gz": 2.4,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "es/assets/nat-bush-flowering/index.html": {
-        "html_gz": 2.5,
+        "html_gz": 2.4,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "es/assets/nat-rock-medium/index.html": {
         "html_gz": 2.4,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "es/assets/nat-stump/index.html": {
         "html_gz": 2.4,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "es/assets/nat-tree-pine/index.html": {
         "html_gz": 2.4,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "es/assets/sie-bench/index.html": {
         "html_gz": 2.4,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "es/assets/sie-cantaro/index.html": {
         "html_gz": 2.4,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "es/assets/sie-well/index.html": {
         "html_gz": 2.4,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "es/assets/sie-wheelbarrow/index.html": {
         "html_gz": 2.4,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "es/component/index.html": {
-        "html_gz": 2.6,
+        "html_gz": 2.5,
         "css_gz": 2.3,
         "js_gz": 0.3,
         "viewer_js_gz": 0.3
@@ -319,8 +319,8 @@
       "es/index.html": {
         "html_gz": 2.8,
         "css_gz": 2.3,
-        "js_gz": 11.6,
-        "viewer_js_gz": 173.4
+        "js_gz": 12.2,
+        "viewer_js_gz": 174.7
       },
       "es/licenses/index.html": {
         "html_gz": 2.3,
@@ -329,7 +329,7 @@
         "viewer_js_gz": 0.3
       },
       "es/privacy/index.html": {
-        "html_gz": 2,
+        "html_gz": 1.9,
         "css_gz": 2.3,
         "js_gz": 0.3,
         "viewer_js_gz": 0.3
@@ -337,8 +337,8 @@
       "es/vr-room/index.html": {
         "html_gz": 2.2,
         "css_gz": 2.3,
-        "js_gz": 11.3,
-        "viewer_js_gz": 173.1
+        "js_gz": 11.9,
+        "viewer_js_gz": 174.4
       },
       "index.html": {
         "html_gz": 1,
@@ -349,10 +349,10 @@
     }
   },
   "tests": {
-    "unit": 73,
+    "unit": 80,
     "unit_failed": 0,
-    "coverage_lines_pct": 97.62,
-    "e2e": 15,
+    "coverage_lines_pct": 97.75,
+    "e2e": 36,
     "e2e_failed": 0
   },
   "not_measured": [

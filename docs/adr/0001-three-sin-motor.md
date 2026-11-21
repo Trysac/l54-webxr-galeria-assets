@@ -1,6 +1,6 @@
 # ADR-0001 — three.js inside a Lit web component, no game engine
 
-- Status: accepted · Date: 2026-11-21
+- Status: accepted · Date: 2026-11-21 · File name as in the L54 sheet (§10)
 
 ## Context
 
@@ -18,6 +18,6 @@ without three.js and is unit-tested.
 
 ## Consequences
 
-- Arrival cost on a viewer page: 11 KB gzip of JavaScript; opened: 173 KB (budget 180 KB).
+- Arrival cost on a viewer page: 12 KB gzip of JavaScript; opened: 174 KB (budget 180 KB).
 - The component builds as an npm package (lit and three as dependencies, 11 KB of own code).
 - No physics, no scene editor: out of scope for v1.

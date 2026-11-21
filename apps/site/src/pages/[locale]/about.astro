@@ -1,6 +1,6 @@
 ---
 import Showcase from '../../layouts/Showcase.astro';
-import { LOCALES, REPO_URL, t, type Locale } from '../../i18n/index.ts';
+import { LOCALES, REPO_PUBLIC, REPO_URL, t, type Locale } from '../../i18n/index.ts';
 import { loadAssets, loadReport } from '../../lib/assets.ts';
 import { int, kb, pct } from '../../lib/format.ts';
 
@@ -135,8 +135,10 @@ const compat: [string, string, string][] = es
     {es
       ? 'Sin motor de juego: three.js dentro de un web component de Lit, con three.js cargado solo al abrir el visor. Las decisiones están en los ADR del repositorio.'
       : 'No game engine: three.js inside a Lit web component, with three.js loaded only when the viewer opens. The decisions are in the repository ADRs.'}
-    <a href={`${REPO_URL}/tree/main/docs/adr`} rel="noopener noreferrer">
-      ADR
-    </a>
+    {REPO_PUBLIC && (
+      <a href={`${REPO_URL}/tree/main/docs/adr`} rel="noopener noreferrer">
+        ADR
+      </a>
+    )}
   </p>
 </Showcase>

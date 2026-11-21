@@ -16,10 +16,11 @@ import {
 import type { Engine, EngineEvent } from './engine.ts';
 import { pickLang, tr, type Key, type Lang } from './i18n.ts';
 import { formatSize, parseLimits, parseRealSize } from './measure.ts';
+import { arInit, VR_INIT } from './session-init.ts';
 import { styles } from './styles.ts';
+import { safeUrl, type CatalogItem } from './url.ts';
 
 type State = 'poster' | 'loading' | '3d' | 'ar' | 'vr' | 'error';
-type XRSystemLike = Parameters<Engine['startAR']>[0];
 
 /** Lets tests and hosts replace the environment probe (e.g. to force the poster-only path). */
 export const env: { probe: () => CapabilityEnv } = { probe: browserEnv };
@@ -56,7 +57,9 @@ export class XRAssetViewer extends LitElement {
   declare status: Key | null;
   declare scale: number;
   protected engine: Engine | null = null;
+  private loadingEngine: Promise<Engine | null> | null = null;
   private overlay: HTMLDivElement | null = null;
+  private busy = false;
 
   constructor() {
     super();
@@ -92,19 +95,32 @@ export class XRAssetViewer extends LitElement {
     });
   }
 
+  /** Ends any session and frees WebGL; a reconnected element starts again from the poster (CR-6). */
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     this.engine?.dispose();
     this.engine = null;
-    this.overlay?.remove();
+    this.loadingEngine = null;
+    this.hideOverlay();
+    this.busy = false;
+    this.view = 'poster';
+    this.status = null;
+    this.scale = 1;
   }
 
   protected override updated(changed: PropertyValues): void {
     if (changed.has('view')) this.dataset.state = this.view;
-    if (changed.has('src') && this.engine && this.src) void this.engine.setModel(this.src);
+    if (changed.has('src') && changed.get('src') !== undefined && this.engine) {
+      const src = safeUrl(this.src);
+      if (src) {
+        this.engine.setModel(src).catch((err: unknown) => {
+          this.fire('xr-error', { message: err instanceof Error ? err.message : String(err) });
+        });
+      }
+    }
   }
 
-  private fire(name: string, detail: unknown = {}) {
+  protected fire(name: string, detail: unknown = {}) {
     this.dispatchEvent(new CustomEvent(name, { detail, bubbles: true, composed: true }));
   }
 
@@ -117,6 +133,7 @@ export class XRAssetViewer extends LitElement {
       case 'xr-session-end':
         this.view = '3d';
         this.status = null;
+        this.busy = false;
         this.hideOverlay();
         this.fire('xr-session-end', { mode: e.mode });
         break;
@@ -140,15 +157,27 @@ export class XRAssetViewer extends LitElement {
     }
   };
 
-  /** Imports three.js and builds the engine once; later calls reuse it. */
-  protected async ensureEngine(): Promise<Engine | null> {
-    if (this.engine) return this.engine;
+  /**
+   * Imports three.js and builds the engine once. Concurrent callers share the same in-flight load,
+   * so a double click never creates two WebGL contexts (code review CR-5).
+   */
+  protected ensureEngine(): Promise<Engine | null> {
+    if (this.engine) return Promise.resolve(this.engine);
+    this.loadingEngine ??= this.createEngine();
+    return this.loadingEngine;
+  }
+
+  private async createEngine(): Promise<Engine | null> {
     const host = this.renderRoot.querySelector<HTMLElement>('.canvas');
-    if (!host || !this.src) return null;
+    const src = safeUrl(this.src);
+    if (!host || !src) {
+      this.loadingEngine = null;
+      return null;
+    }
     this.view = 'loading';
     try {
       const { Engine } = await import('./engine.ts');
-      this.engine = await Engine.create(
+      const engine = await Engine.create(
         {
           host,
           label: this.t('viewerLabel', { name: this.alt }),
@@ -156,12 +185,19 @@ export class XRAssetViewer extends LitElement {
           limits: parseLimits(this.minScale, this.maxScale),
           emit: this.onEngine,
         },
-        this.src,
+        src,
       );
+      if (!this.isConnected) {
+        engine.dispose();
+        return null;
+      }
+      this.engine = engine;
+      if (safeUrl(this.src) !== src) void engine.setModel(safeUrl(this.src)).catch(() => undefined);
       this.view = '3d';
       this.fire('xr-ready');
-      return this.engine;
+      return engine;
     } catch (err) {
+      this.loadingEngine = null;
       this.view = 'error';
       this.fire('xr-error', { message: err instanceof Error ? err.message : String(err) });
       return null;
@@ -173,26 +209,67 @@ export class XRAssetViewer extends LitElement {
     if (e) this.renderRoot.querySelector('canvas')?.focus();
   }
 
+  /**
+   * The session is requested first, synchronously inside the click, while the user activation is
+   * still valid; three.js and the model load afterwards (code review CR-2).
+   */
   async enterAR(): Promise<void> {
-    const xr = (navigator as Navigator & { xr?: XRSystemLike }).xr;
-    const e = await this.ensureEngine();
-    if (!e || !xr) return;
+    const xr = (navigator as Navigator & { xr?: XRSystem }).xr;
+    if (!xr || this.busy) return;
+    this.busy = true;
     const overlay = this.showOverlay();
+    let session: XRSession;
     try {
-      await e.startAR(xr, overlay);
+      session = await xr.requestSession('immersive-ar', arInit(overlay));
     } catch (err) {
+      this.busy = false;
+      this.hideOverlay();
+      this.fire('xr-error', { message: err instanceof Error ? err.message : String(err) });
+      return;
+    }
+    const e = await this.ensureEngine();
+    if (!e) {
+      this.busy = false;
+      this.hideOverlay();
+      await session.end().catch(() => undefined);
+      return;
+    }
+    try {
+      await e.startAR(session, overlay);
+    } catch (err) {
+      this.busy = false;
       this.hideOverlay();
       this.fire('xr-error', { message: err instanceof Error ? err.message : String(err) });
     }
   }
 
+  /** Room contents; the showroom overrides it with its catalog. */
+  protected roomItems(): Promise<CatalogItem[]> {
+    return Promise.resolve([{ src: safeUrl(this.src), label: this.alt }]);
+  }
+
   async enterVR(): Promise<void> {
-    const xr = (navigator as Navigator & { xr?: XRSystemLike }).xr;
-    const e = await this.ensureEngine();
-    if (!e || !xr) return;
+    const xr = (navigator as Navigator & { xr?: XRSystem }).xr;
+    if (!xr || this.busy) return;
+    this.busy = true;
+    let session: XRSession;
     try {
-      await e.startVR(xr, [{ src: this.src, label: this.alt }]);
+      session = await xr.requestSession('immersive-vr', VR_INIT);
     } catch (err) {
+      this.busy = false;
+      this.fire('xr-error', { message: err instanceof Error ? err.message : String(err) });
+      return;
+    }
+    const e = await this.ensureEngine();
+    if (!e) {
+      this.busy = false;
+      await session.end().catch(() => undefined);
+      return;
+    }
+    try {
+      await e.startVR(session, this.roomItems());
+    } catch (err) {
+      this.busy = false;
       this.fire('xr-error', { message: err instanceof Error ? err.message : String(err) });
     }
   }
@@ -213,22 +290,36 @@ export class XRAssetViewer extends LitElement {
     };
   }
 
-  /** DOM overlay for AR, in the light DOM (dom-overlay needs a document element). Built with the
-   * CSSOM, so the page CSP needs no inline styles. */
+  /**
+   * DOM overlay for AR, in the light DOM (dom-overlay needs a document element), built with the
+   * CSSOM so the page CSP needs no inline styles. The root fills the screen (the browser makes it
+   * fullscreen anyway) and stays transparent; the tinted panel with the controls sits at the
+   * bottom and is marked `data-xr-controls`, so its taps do not place the model (CR-3). One
+   * overlay at a time (CR-8).
+   */
   private showOverlay(): HTMLDivElement {
+    this.hideOverlay();
     const o = document.createElement('div');
     o.dataset.xrOverlay = '';
     Object.assign(o.style, {
       position: 'fixed',
-      inset: 'auto 0 0 0',
+      inset: '0',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'flex-end',
+      background: 'transparent',
+      color: '#ffffff',
+      font: '16px/1.4 system-ui, sans-serif',
+      zIndex: '2147483647',
+    });
+    const panel = document.createElement('div');
+    panel.dataset.xrControls = '';
+    Object.assign(panel.style, {
       display: 'flex',
       flexDirection: 'column',
       gap: '8px',
       padding: '16px',
       background: 'rgba(0,0,0,0.55)',
-      color: '#ffffff',
-      font: '16px/1.4 system-ui, sans-serif',
-      zIndex: '2147483647',
     });
     const p = document.createElement('p');
     p.setAttribute('role', 'status');
@@ -256,10 +347,11 @@ export class XRAssetViewer extends LitElement {
       return b;
     };
     row.append(
-      mk(this.t('photo'), () => void this.engine?.photo()),
+      mk(this.t('photo'), () => void this.engine?.photo().catch(() => undefined)),
       mk(this.t('exit'), () => void this.exit()),
     );
-    o.append(p, row);
+    panel.append(p, row);
+    o.append(panel);
     document.body.append(o);
     this.overlay = o;
     return o;
@@ -278,14 +370,19 @@ export class XRAssetViewer extends LitElement {
   protected renderButtons() {
     const c = this.caps;
     if (!c) return nothing;
-    const loaded = this.view === '3d';
+    // While loading, the 3D button stays where it is, disabled: removing it would slide the next
+    // button under the pointer and a double click would open AR (found by the e2e tests).
+    const showButton = ['poster', 'error', 'loading'].includes(this.view);
+    const loading = this.view === 'loading';
     return html`
       ${
-        c.webgl && !loaded
+        c.webgl && showButton
           ? html`<button
               type="button"
               class="primary"
               data-mode="3d"
+              ?disabled=${loading}
+              aria-busy=${loading ? 'true' : 'false'}
               @click=${() => void this.open3D()}
             >
               ${this.t('view3d')}
@@ -300,9 +397,9 @@ export class XRAssetViewer extends LitElement {
           : nothing
       }
       ${
-        c.quickLook && this.usdz
-          ? html`<a class="ql" rel="ar" data-mode="quick-look" href=${this.usdz}
-              ><img src=${this.poster} alt="" />${this.arLabel || this.t('quickLook')}</a
+        c.quickLook && safeUrl(this.usdz)
+          ? html`<a class="ql" rel="ar" data-mode="quick-look" href=${safeUrl(this.usdz)}
+              ><img src=${safeUrl(this.poster)} alt="" />${this.arLabel || this.t('quickLook')}</a
             >`
           : nothing
       }
@@ -334,7 +431,7 @@ export class XRAssetViewer extends LitElement {
     return html`
       <figure part="frame">
         <div class="stage" part="stage">
-          ${showPoster && this.poster ? html`<img src=${this.poster} alt=${this.alt} />` : nothing}
+          ${showPoster && safeUrl(this.poster) ? html`<img src=${safeUrl(this.poster)} alt=${this.alt} />` : nothing}
           <div class="canvas"></div>
           ${this.view === 'loading' ? html`<p class="status" role="status">${this.t('loading')}</p>` : nothing}
           ${this.view === 'error' ? html`<p class="status" role="alert">${this.t('error')}</p>` : nothing}

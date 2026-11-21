@@ -14,7 +14,7 @@
 
 The element shows the poster and the data first. three.js (WebGLRenderer, GLTFLoader, meshopt
 decoder) is imported the first time the visitor opens the 3D view or an immersive session, so a page
-that never opens it pays 11 KB gzip of JavaScript, not 173 KB.
+that never opens it pays 12 KB gzip of JavaScript, not 174 KB.
 
 ## Attributes
 

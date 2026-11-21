@@ -13,8 +13,10 @@ colours, and the transcoder alone outweighs every texture in the gallery.
 Geometry: KHR_mesh_quantization + EXT_meshopt_compression (decoder self-hosted inside three.js).
 Texture: EXT_texture_webp, lossless (the same pixels, 4.5 KB instead of 15.6 KB PNG). CSP stays
 strict and hashed; it adds only `'wasm-unsafe-eval'` to `script-src` (the meshopt decoder is
-WebAssembly) and `blob:` to `img-src`, `connect-src` and `worker-src` (GLTFLoader unpacks embedded
-images through blob URLs). `frame-ancestors` is set by `_headers` on Cloudflare Pages.
+WebAssembly, decoded on the main thread, so `worker-src` stays `'self'`) and `blob:` to `img-src`
+and `connect-src` (GLTFLoader unpacks embedded images through blob URLs and ImageBitmapLoader
+fetches them). No `simplify` step: the models have 68–336 triangles and simplification would merge
+palette seams for no visible gain. `frame-ancestors` is set by `_headers` on Cloudflare Pages.
 
 ## Consequences
 

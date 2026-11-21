@@ -5,7 +5,7 @@ title: XR Showroom — low-poly assets in AR and VR from a link
 tagline: Place low-poly assets in your room or walk among them, no app
 type: application
 domains: [webxr, 3d-graphics, frontend, accessibility]
-status: production-ready
+status: beta # production-ready after deploy and the real-device pass
 featured: false
 period: { start: '2026-11', end: '2026-11' }
 role: Architect and sole engineer

@@ -47,6 +47,13 @@ const steps: Record<Target, Step[]> = {
     { name: 'usdz', cmd: `${py} -I scripts/assets/check_usdz.py apps/site/public/assets` },
     { name: 'build', cmd: 'node scripts/build-all.ts' },
     { name: 'dist', cmd: 'node scripts/check-dist.ts' },
+    { name: 'links', cmd: 'node scripts/check-links.ts' },
+    // The engine and the element are tested only in a browser: the IWER AR/VR sessions run on every
+    // ci and pre-push (code review CR-16); the full suite stays in make e2e.
+    {
+      name: 'xr',
+      cmd: 'node tests/e2e/iwer/build.ts && playwright test tests/e2e/xr.spec.ts --project=chromium --reporter=line',
+    },
     { name: 'manifest', cmd: `${py} -I scripts/validate-manifest.py` },
     { name: 'deadcode', cmd: 'knip --no-progress' },
     { name: 'secrets', cmd: 'gitleaks git --no-banner --redact .' },
@@ -112,7 +119,11 @@ for (const step of steps[target]) {
   const t0 = Date.now();
   console.log(`\n▶ ${target}:${step.name}  ${step.cmd}`);
   const env = { ...process.env };
-  if (step.name === 'e2e') env.PLAYWRIGHT_JSON_OUTPUT_NAME = '.cache/playwright.json';
+  if (step.name === 'e2e') {
+    env.PLAYWRIGHT_JSON_OUTPUT_NAME = '.cache/playwright.json';
+    // WebKit and the iPhone profile run here; Firefox needs a machine where it can start (ADR 0008).
+    env.E2E_ENGINES ??= 'webkit,iphone14';
+  }
   const r = spawnSync(step.cmd, { shell: true, stdio: 'inherit', env });
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   if (r.status !== 0) {

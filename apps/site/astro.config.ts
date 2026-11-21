@@ -24,7 +24,7 @@ export default defineConfig({
         "img-src 'self' data: blob:",
         "connect-src 'self' blob:",
         "font-src 'self'",
-        "worker-src 'self' blob:",
+        "worker-src 'self'",
         "base-uri 'self'",
         "form-action 'self'",
         "object-src 'none'",

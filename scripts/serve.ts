@@ -1,7 +1,8 @@
 /**
  * Minimal static server for dist/ (e2e and Lighthouse). Loopback only, port 25401 by default.
  * Mirrors Cloudflare Pages: directory index.html, 404.html, gzip for text types (Pages compresses
- * too, so Lighthouse sees realistic transfer sizes) and the _headers CSP extras.
+ * too, so Lighthouse sees realistic transfer sizes) and the frame-ancestors and nosniff headers (the other _headers entries are not
+ * emulated locally).
  */
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';

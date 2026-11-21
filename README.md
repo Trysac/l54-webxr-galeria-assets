@@ -35,14 +35,14 @@ public repositories.
 
 ## Measured (generated from `evidence/metrics.json`, `assets/report.json` and `.cache/dist-report.json`)
 
-|                                 |                                                                                                                                                           |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Asset pipeline                  | 12 glb: 323,520 → 113,404 bytes (−64.9 %, −60.7 % after gzip); Khronos validator 0 errors, 0 warnings                                                     |
-| USDZ                            | 12/12 pass the 30 Pixar USD validators and the Quick Look rules                                                                                           |
-| First frame of the 3D viewer    | median 1,269 ms on simulated slow 4G (target < 1,500 ms)                                                                                                  |
-| JavaScript                      | 11 KB gzip on arrival; 173 KB once the viewer opens (budget 180 KB)                                                                                       |
-| Lighthouse, mobile, median of 3 | 99–100 performance, 100 accessibility, 100 best practices, 100 SEO on 5 routes                                                                            |
-| Tests                           | 73 unit (97 % of the pure logic), 15 e2e on Chromium and Pixel 7 including the IWER AR/VR sessions; axe 0 serious/critical on every route, light and dark |
+|                                 |                                                                                                                                                                                                      |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Asset pipeline                  | 12 glb: 323,520 → 113,404 bytes (−64.9 %, −60.7 % after gzip); Khronos validator 0 errors, 0 warnings                                                                                                |
+| USDZ                            | 12/12 pass the 30 Pixar USD validators and the Quick Look rules                                                                                                                                      |
+| First frame of the 3D viewer    | median 1,280 ms on simulated slow 4G (target < 1,500 ms)                                                                                                                                             |
+| JavaScript                      | 12 KB gzip on arrival; 174 KB once the viewer opens (budget 180 KB)                                                                                                                                  |
+| Lighthouse, mobile, median of 3 | 99–100 performance, 100 accessibility, 100 best practices, 100 SEO on 5 routes                                                                                                                       |
+| Tests                           | 80 unit (98 % of the pure logic); 36 e2e on Chromium, Pixel 7, WebKit and iPhone 14, including the IWER AR/VR sessions and 16 visual captures; axe 0 serious/critical on every route, light and dark |
 
 Not measured yet: fps on a real Quest and a mid-range Android, and a real-device pass of AR and
 Quick Look (handoff items). Until then, **VR is tested on an emulator only**.
@@ -98,7 +98,7 @@ Attributes, events and theming: [docs/component.md](docs/component.md). The pack
 
 ## Decisions
 
-[ADR 0001](docs/adr/0001-three-without-engine.md) three.js without an engine ·
+[ADR 0001](docs/adr/0001-three-sin-motor.md) three.js without an engine ·
 [0002](docs/adr/0002-quick-look-ios.md) Quick Look with our own USDZ ·
 [0003](docs/adr/0003-assets-from-l35.md) assets from L35 ·
 [0004](docs/adr/0004-csp-and-compression.md) meshopt + WebP, CSP additions ·

@@ -98,10 +98,10 @@ interface LightEstimate {
 type LightSession = XRSession & { requestLightProbe?: () => Promise<object> };
 type LightFrame = XRFrame & { getLightEstimate?: (probe: object) => LightEstimate | null };
 
-type XRSystemLike = { requestSession(mode: string, init?: XRSessionInit): Promise<XRSession> };
-
 /** Teleport targets must stay on the floor disc (radius 5.5 m) with a margin. */
 const ROOM_RADIUS = 5;
+const SUN_POSITION = new Vector3(2, 4, 3);
+const SUN_INTENSITY = 2.2;
 
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
@@ -159,7 +159,7 @@ export class Engine {
   private interacted = false;
   private last = 0;
   private drag: { x: number; y: number } | null = null;
-  private readonly sun = new DirectionalLight(0xffffff, 2.2);
+  private readonly sun = new DirectionalLight(0xffffff, SUN_INTENSITY);
   private readonly sky = new HemisphereLight(0xffffff, 0x8a8170, 1.4);
   private session: XRSession | null = null;
   private resizeObserver: ResizeObserver | null = null;
@@ -181,24 +181,47 @@ export class Engine {
     canvas.setAttribute('aria-label', opts.label);
     canvas.dataset.engine = 'three';
     opts.host.append(canvas);
-    this.sun.position.set(2, 4, 3);
+    this.sun.position.copy(SUN_POSITION);
     this.scene.add(this.sky, this.sun, this.stage);
     this.stage.add(this.shadow);
   }
 
   static async create(opts: EngineOptions, src: string): Promise<Engine> {
     const e = new Engine(opts);
-    await e.setModel(src);
+    try {
+      await e.setModel(src);
+    } catch (err) {
+      e.dispose(); // no leaked WebGL context or canvas after a failed load (code review CR-5)
+      throw err;
+    }
     e.start3D();
     return e;
   }
+
+  /** Loaded models by URL, shared by the 3D view and the VR room; freed in dispose(). */
+  private readonly cache = new Map<string, Promise<Loaded>>();
+
+  private load(src: string): Promise<Loaded> {
+    let p = this.cache.get(src);
+    if (!p) {
+      p = loadModel(src);
+      p.catch(() => this.cache.delete(src));
+      this.cache.set(src, p);
+    }
+    return p;
+  }
+
+  private modelToken = 0;
 
   get scale(): number {
     return this.stage.scale.x;
   }
 
+  /** Shows `src`; a newer call wins even if an older download finishes later (code review CR-7). */
   async setModel(src: string): Promise<void> {
-    const loaded = await loadModel(src);
+    const token = ++this.modelToken;
+    const loaded = await this.load(src);
+    if (this.modelToken > token) return; // a newer setModel call won
     if (this.model) this.stage.remove(this.model.root);
     this.model = loaded;
     this.stage.add(loaded.root);
@@ -279,136 +302,193 @@ export class Engine {
   }
 
   /** Current orbit (read by tests through the element). */
-  /** VR rig state (position in the room, yaw, counters), read by tests through the element. */
-  readonly vr = { x: 0, z: 0, yaw: 0, armed: true, selects: 0, teleports: 0, grabs: 0, items: 0 };
-
   get orbitState(): OrbitState {
     return { ...this.orbit };
   }
 
-  // ---------------------------------------------------------------- AR
-  async startAR(xr: XRSystemLike, overlay: HTMLElement): Promise<void> {
-    const session = await xr.requestSession('immersive-ar', {
-      requiredFeatures: ['hit-test'],
-      optionalFeatures: ['anchors', 'light-estimation', 'dom-overlay', 'local-floor'],
-      domOverlay: { root: overlay },
-    });
+  /** VR rig state (room point under the head, yaw, counters), read by tests through the element. */
+  readonly vr = { x: 0, z: 0, yaw: 0, armed: true, selects: 0, teleports: 0, grabs: 0, items: 0 };
+
+  get inSession(): boolean {
+    return this.session !== null;
+  }
+
+  /**
+   * Registers the session and its single `end` handler before any other await, so a session that
+   * ends (or fails) during setup always returns the viewer to 3D (code review CR-4).
+   */
+  private begin(
+    session: XRSession,
+    mode: 'ar' | 'vr',
+  ): { ended: () => boolean; onEnd: (f: () => void) => void } {
     this.session = session;
-    this.renderer.xr.setReferenceSpaceType('local');
-    await this.renderer.xr.setSession(session);
-    this.opts.emit({ type: 'xr-session-start', mode: 'ar' });
-    this.opts.emit({ type: 'ar-status', status: 'searching' });
-
-    const reticle = new Mesh(
-      new RingGeometry(0.08, 0.1, 32).rotateX(-Math.PI / 2),
-      new MeshBasicMaterial({ color: 0xffffff }),
+    let done = false;
+    const cleanups: (() => void)[] = [];
+    session.addEventListener(
+      'end',
+      () => {
+        done = true;
+        for (const c of cleanups.reverse()) c();
+        this.afterSession(mode);
+      },
+      { once: true },
     );
-    reticle.matrixAutoUpdate = false;
-    reticle.visible = false;
-    this.scene.add(reticle);
-    const placed = { done: false };
-    this.stage.visible = false;
-    this.stage.position.set(0, 0, 0);
-    this.stage.rotation.set(0, 0, 0);
+    return { ended: () => done, onEnd: (f) => cleanups.push(f) };
+  }
 
-    const viewer = await session.requestReferenceSpace('viewer');
-    const source = await session.requestHitTestSource?.({ space: viewer });
-    let lastHit: XRHitTestResult | null = null;
-    let anchor: XRAnchor | null = null;
-    let probe: object | null = null;
+  private async fail(session: XRSession, err: unknown): Promise<never> {
+    await session.end().catch(() => undefined);
+    throw err instanceof Error ? err : new Error(String(err));
+  }
+
+  // ---------------------------------------------------------------- AR
+  /** Runs an immersive-ar session the element already requested (inside the user's click). */
+  async startAR(session: XRSession, overlay: HTMLElement): Promise<void> {
+    const life = this.begin(session, 'ar');
     try {
-      probe = (await (session as LightSession).requestLightProbe?.()) ?? null;
-    } catch {
-      probe = null; // light-estimation not granted
-    }
+      this.renderer.xr.setReferenceSpaceType('local');
+      await this.renderer.xr.setSession(session);
+      if (life.ended()) return;
+      this.opts.emit({ type: 'xr-session-start', mode: 'ar' });
+      this.opts.emit({ type: 'ar-status', status: 'searching' });
 
-    const place = () => {
-      if (!lastHit) return;
-      reticle.matrix.decompose(this.stage.position, new Quaternion(), new Vector3());
-      this.stage.visible = true;
-      placed.done = true;
-      anchor?.delete();
-      anchor = null;
-      void lastHit
-        .createAnchor?.()
-        .then((a) => {
-          anchor = a;
-        })
-        .catch(() => undefined);
-      const p = this.stage.position;
-      this.opts.emit({ type: 'xr-placed', position: [p.x, p.y, p.z] });
-      this.opts.emit({ type: 'ar-status', status: 'placed' });
-    };
-    session.addEventListener('select', place);
+      const reticle = new Mesh(
+        new RingGeometry(0.08, 0.1, 32).rotateX(-Math.PI / 2),
+        new MeshBasicMaterial({ color: 0xffffff }),
+      );
+      reticle.matrixAutoUpdate = false;
+      reticle.visible = false;
+      this.scene.add(reticle);
+      life.onEnd(() => {
+        this.scene.remove(reticle);
+        reticle.geometry.dispose();
+        reticle.material.dispose();
+      });
+      const placed = { done: false };
+      this.stage.visible = false;
+      this.stage.position.set(0, 0, 0);
+      this.stage.rotation.set(0, 0, 0);
 
-    // Two-finger rotate and scale on the DOM overlay.
-    let gesture: { start: TwoFinger; scale: number; yaw: number } | null = null;
-    const pts = (ev: TouchEvent) => {
-      const a = ev.touches[0];
-      const b = ev.touches[1];
-      return a && b
-        ? twoFinger({ x: a.clientX, y: a.clientY }, { x: b.clientX, y: b.clientY })
-        : null;
-    };
-    const onTouch = (ev: TouchEvent) => {
-      const tf = pts(ev);
-      if (!tf) {
-        gesture = null;
+      const viewer = await session.requestReferenceSpace('viewer');
+      const source = await session.requestHitTestSource?.({ space: viewer });
+      if (life.ended()) {
+        source?.cancel();
         return;
       }
-      if (!gesture) {
-        gesture = { start: tf, scale: this.stage.scale.x, yaw: this.stage.rotation.y };
-        return;
+      life.onEnd(() => source?.cancel());
+      let probe: { probeSpace?: XRSpace } | null = null;
+      try {
+        probe = (await (session as LightSession).requestLightProbe?.()) ?? null;
+      } catch {
+        probe = null; // light-estimation not granted
       }
-      const r = applyGesture(gesture.start, tf, gesture.scale, gesture.yaw, this.opts.limits);
-      this.setScale(r.scale);
-      this.stage.rotation.y = r.yaw;
-    };
-    overlay.addEventListener('touchstart', onTouch);
-    overlay.addEventListener('touchmove', onTouch);
-    overlay.addEventListener('touchend', onTouch);
 
-    this.renderer.setAnimationLoop((_t, frame) => {
-      const ref = this.renderer.xr.getReferenceSpace();
-      if (ref && source) {
-        const hits = frame.getHitTestResults(source);
-        lastHit = hits[0] ?? null;
-        const pose = lastHit?.getPose(ref);
-        reticle.visible = !!pose;
-        if (pose) {
-          reticle.matrix.fromArray(pose.transform.matrix);
-          if (!placed.done) this.opts.emit({ type: 'ar-status', status: 'ready' });
+      let lastHit: XRHitTestResult | null = null;
+      let anchor: XRAnchor | null = null;
+      let generation = 0; // anchors resolving after a newer placement (or the end) are deleted (CR-12)
+      life.onEnd(() => {
+        generation++;
+        anchor?.delete();
+        anchor = null;
+      });
+      const place = () => {
+        if (!lastHit) return;
+        reticle.matrix.decompose(this.stage.position, new Quaternion(), new Vector3());
+        this.stage.visible = true;
+        placed.done = true;
+        const g = ++generation;
+        anchor?.delete();
+        anchor = null;
+        void lastHit
+          .createAnchor?.()
+          .then((a) => {
+            if (g === generation && !life.ended()) anchor = a;
+            else a.delete();
+          })
+          .catch(() => undefined);
+        const p = this.stage.position;
+        this.opts.emit({ type: 'xr-placed', position: [p.x, p.y, p.z] });
+        this.opts.emit({ type: 'ar-status', status: 'placed' });
+      };
+      session.addEventListener('select', place);
+      life.onEnd(() => {
+        session.removeEventListener('select', place);
+      });
+
+      // Two-finger rotate and scale on the DOM overlay.
+      let gesture: { start: TwoFinger; scale: number; yaw: number } | null = null;
+      let fingers = 0;
+      const onTouch = (ev: TouchEvent) => {
+        fingers = ev.touches.length;
+        const a = ev.touches[0];
+        const b = ev.touches[1];
+        if (!a || !b || ev.type === 'touchcancel') {
+          gesture = null;
+          return;
         }
-        if (anchor) {
-          const ap = frame.getPose(anchor.anchorSpace, ref);
-          if (ap)
-            new Matrix4()
-              .fromArray(ap.transform.matrix)
-              .decompose(this.stage.position, new Quaternion(), new Vector3());
+        const tf = twoFinger({ x: a.clientX, y: a.clientY }, { x: b.clientX, y: b.clientY });
+        if (!gesture) {
+          gesture = { start: tf, scale: this.stage.scale.x, yaw: this.stage.rotation.y };
+          return;
         }
-        if (probe) {
-          const est = (frame as LightFrame).getLightEstimate?.(probe);
-          if (est) {
-            const d = est.primaryLightDirection;
-            const c = est.primaryLightIntensity;
-            this.sun.position.set(d.x, d.y, d.z).multiplyScalar(5);
-            this.sun.intensity = Math.min(4, Math.max(0.5, (c.x + c.y + c.z) / 3));
+        const r = applyGesture(gesture.start, tf, gesture.scale, gesture.yaw, this.opts.limits);
+        this.setScale(r.scale);
+        this.stage.rotation.y = r.yaw;
+      };
+      // Taps on the overlay controls and multi-touch gestures must not also place the model
+      // (DOM Overlays: cancel `beforexrselect`, code review CR-3).
+      const onBeforeSelect = (ev: Event) => {
+        const t = ev.target instanceof Element ? ev.target : null;
+        if (gesture || fingers >= 2 || t?.closest('[data-xr-controls]')) ev.preventDefault();
+      };
+      const touchTypes = ['touchstart', 'touchmove', 'touchend', 'touchcancel'] as const;
+      for (const t of touchTypes) overlay.addEventListener(t, onTouch);
+      overlay.addEventListener('beforexrselect', onBeforeSelect);
+      life.onEnd(() => {
+        for (const t of touchTypes) overlay.removeEventListener(t, onTouch);
+        overlay.removeEventListener('beforexrselect', onBeforeSelect);
+      });
+
+      const q = new Quaternion();
+      this.renderer.setAnimationLoop((_t, frame) => {
+        const ref = this.renderer.xr.getReferenceSpace();
+        if (ref && source) {
+          lastHit = frame.getHitTestResults(source)[0] ?? null;
+          const pose = lastHit?.getPose(ref);
+          reticle.visible = !!pose;
+          if (pose) {
+            reticle.matrix.fromArray(pose.transform.matrix);
+            if (!placed.done) this.opts.emit({ type: 'ar-status', status: 'ready' });
+          }
+          if (anchor) {
+            const ap = frame.getPose(anchor.anchorSpace, ref);
+            if (ap)
+              new Matrix4()
+                .fromArray(ap.transform.matrix)
+                .decompose(this.stage.position, new Quaternion(), new Vector3());
+          }
+          if (probe) {
+            const est = (frame as LightFrame).getLightEstimate?.(probe);
+            if (est) {
+              // The direction is expressed in the probe space: rotate it into the reference space.
+              const ps = probe.probeSpace ? frame.getPose(probe.probeSpace, ref) : undefined;
+              const o = ps?.transform.orientation;
+              if (o) q.set(o.x, o.y, o.z, o.w);
+              else q.identity();
+              const d = est.primaryLightDirection;
+              const c = est.primaryLightIntensity;
+              this.sun.position.set(d.x, d.y, d.z).applyQuaternion(q).multiplyScalar(5);
+              this.sun.intensity = Math.min(4, Math.max(0.5, (c.x + c.y + c.z) / 3));
+            }
           }
         }
-      }
-      this.renderer.render(this.scene, this.camera);
-      this.opts.emit({ type: 'frame' });
-    });
-
-    session.addEventListener('end', () => {
-      overlay.removeEventListener('touchstart', onTouch);
-      overlay.removeEventListener('touchmove', onTouch);
-      overlay.removeEventListener('touchend', onTouch);
-      source?.cancel();
-      anchor?.delete();
-      this.scene.remove(reticle);
-      this.afterSession('ar');
-    });
+        this.renderer.render(this.scene, this.camera);
+        this.flushPhoto();
+        this.opts.emit({ type: 'frame' });
+      });
+    } catch (err) {
+      return this.fail(session, err);
+    }
   }
 
   setScale(s: number): void {
@@ -417,187 +497,293 @@ export class Engine {
     this.opts.emit({ type: 'scale', scale: v });
   }
 
-  /** PNG of the current canvas: rendered content and the overlay, never the camera feed (L54 §8). */
+  private pendingPhoto: ((b: Blob | null) => void)[] = [];
+
+  /**
+   * PNG of the rendered 3D view only: never the camera feed (the page never receives it) and never
+   * the DOM controls (L54 §8). In a session the pixels are read inside the next XR frame, where the
+   * session's framebuffer is valid (code review CR-1).
+   */
   async photo(): Promise<Blob> {
-    this.renderer.render(this.scene, this.camera);
-    const blob = await new Promise<Blob | null>((r) => {
-      this.renderer.domElement.toBlob(r, 'image/png');
+    const blob = await new Promise<Blob | null>((resolve) => {
+      if (this.session) {
+        this.pendingPhoto.push(resolve);
+        return;
+      }
+      this.renderer.render(this.scene, this.camera);
+      this.renderer.domElement.toBlob(resolve, 'image/png');
     });
     if (!blob) throw new Error('canvas capture failed');
     this.opts.emit({ type: 'xr-photo', blob });
     return blob;
   }
 
-  // ---------------------------------------------------------------- VR
-  async startVR(xr: XRSystemLike, items: RoomItem[]): Promise<void> {
-    const session = await xr.requestSession('immersive-vr', {
-      optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'],
-    });
-    this.session = session;
-    this.renderer.xr.setReferenceSpaceType('local-floor');
-    await this.renderer.xr.setSession(session);
-    this.opts.emit({ type: 'xr-session-start', mode: 'vr' });
-
-    const room = await buildRoom(items, this.model);
-    this.stage.visible = false;
-    this.scene.add(room.group);
-    this.scene.background = this.background.set(0xdfe7e6);
-
-    // Locomotion moves the room, not the reference space (ADR 0005): the user stays at the
-    // local-floor origin and the room is placed so that room point (x, z) with heading `yaw` is
-    // under them. It works the same on every runtime and keeps controller poses untouched.
-    const user = this.vr;
-    Object.assign(user, {
-      x: 0,
-      z: 0,
-      yaw: 0,
-      armed: true,
-      selects: 0,
-      teleports: 0,
-      grabs: 0,
-      items: items.length,
-    });
-    const world = room.group;
-    const up = new Vector3(0, 1, 0);
-    const moveUser = () => {
-      world.rotation.set(0, -user.yaw, 0);
-      world.position.copy(new Vector3(-user.x, 0, -user.z).applyAxisAngle(up, -user.yaw));
-      world.updateMatrixWorld(true);
-    };
-
-    // Pointers follow each input source by handedness, read from the frame (not three.js's
-    // controller slots, which lose their source when a runtime replaces it: found with IWER).
-    const ray = new Raycaster();
-    const tmp = new Matrix4();
-    interface Pointer {
-      group: Group;
-      grabbed: Object3D | null;
+  private flushPhoto(): void {
+    if (!this.pendingPhoto.length) return;
+    const waiting = this.pendingPhoto.splice(0);
+    // The session's framebuffer (XRWebGLLayer) is valid only now, inside the XR frame callback.
+    // Bind it through three's state cache so the next frame's bindings stay consistent.
+    const gl = this.renderer.getContext();
+    const layer = this.session?.renderState.baseLayer;
+    const w = layer ? layer.framebufferWidth : gl.drawingBufferWidth;
+    const h = layer ? layer.framebufferHeight : gl.drawingBufferHeight;
+    const px = new Uint8Array(w * h * 4);
+    const state = this.renderer.state;
+    state.bindFramebuffer(gl.FRAMEBUFFER, layer?.framebuffer ?? null);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    if (!ctx) {
+      for (const r of waiting) r(null);
+      return;
     }
-    const pointers = new Map<XRHandedness, Pointer>();
-    const pointer = (hand: XRHandedness): Pointer => {
-      let p = pointers.get(hand);
-      if (!p) {
-        const group = new Group();
-        group.matrixAutoUpdate = false;
-        const line = new Line(
-          new BufferGeometry().setFromPoints([new Vector3(0, 0, 0), new Vector3(0, 0, -1)]),
-          new LineBasicMaterial({ color: 0x0b7a75 }),
-        );
-        line.scale.z = 4;
-        group.add(line);
-        this.scene.add(group);
-        p = { group, grabbed: null };
-        pointers.set(hand, p);
-      }
-      return p;
-    };
-    const follow = (src: XRInputSource, frame: XRFrame) => {
-      const ref = this.renderer.xr.getReferenceSpace();
-      const pose = ref ? frame.getPose(src.targetRaySpace, ref) : undefined;
-      if (!pose) return null;
-      const p = pointer(src.handedness);
-      p.group.matrix.fromArray(pose.transform.matrix);
-      p.group.matrixWorld.copy(p.group.matrix);
-      return p;
-    };
+    const img = ctx.createImageData(w, h);
+    for (let y = 0; y < h; y++)
+      img.data.set(px.subarray((h - 1 - y) * w * 4, (h - y) * w * 4), y * w * 4);
+    ctx.putImageData(img, 0, 0);
+    c.toBlob((b) => {
+      for (const r of waiting) r(b);
+    }, 'image/png');
+  }
 
-    const onSelectStart = (ev: XRInputSourceEvent) => {
-      user.selects++;
-      const p = follow(ev.inputSource, ev.frame);
-      if (!p) return;
-      tmp.identity().extractRotation(p.group.matrixWorld);
-      ray.ray.origin.setFromMatrixPosition(p.group.matrixWorld);
-      ray.ray.direction.set(0, 0, -1).applyMatrix4(tmp);
-      const hit = ray.intersectObjects(room.pickable, true)[0];
-      if (hit) {
-        let o: Object3D | null = hit.object;
-        while (o && !room.pickable.includes(o)) o = o.parent;
-        if (o) {
-          p.grabbed = o;
-          user.grabs++;
-          p.group.attach(o);
+  // ---------------------------------------------------------------- VR
+  /** Runs an immersive-vr session the element already requested (inside the user's click). */
+  async startVR(session: XRSession, items: RoomItem[] | Promise<RoomItem[]>): Promise<void> {
+    const life = this.begin(session, 'vr');
+    try {
+      this.renderer.xr.setReferenceSpaceType('local-floor');
+      await this.renderer.xr.setSession(session);
+      if (life.ended()) return;
+      this.opts.emit({ type: 'xr-session-start', mode: 'vr' });
+
+      const list = await items;
+      const room = await this.buildRoom(list);
+      if (life.ended()) return;
+      this.stage.visible = false;
+      this.scene.add(room.group);
+      this.scene.background = this.background.set(0xdfe7e6);
+      life.onEnd(() => {
+        this.scene.remove(room.group);
+        this.scene.background = null;
+      });
+
+      // Locomotion moves the room, not the reference space (ADR 0005). (user.x, user.z) is the
+      // room point under the user's head; the head's own offset from the origin is kept, so a user
+      // who walked away from the start lands exactly on the target (code review CR-11).
+      const user = this.vr;
+      Object.assign(user, {
+        x: 0,
+        z: 0,
+        yaw: 0,
+        armed: true,
+        selects: 0,
+        teleports: 0,
+        grabs: 0,
+        items: list.length,
+      });
+      const world = room.group;
+      const up = new Vector3(0, 1, 0);
+      const head = () => {
+        const p = this.renderer.xr.getCamera().position;
+        return new Vector3(p.x, 0, p.z);
+      };
+      const placeRoom = () => {
+        const h = head();
+        world.rotation.set(0, -user.yaw, 0);
+        world.position.copy(h.sub(new Vector3(user.x, 0, user.z).applyAxisAngle(up, -user.yaw)));
+        world.updateMatrixWorld(true);
+      };
+      const underHead = () => world.worldToLocal(head());
+
+      const ray = new Raycaster();
+      const tmp = new Matrix4();
+      interface Pointer {
+        group: Group;
+        grabbed: Object3D | null;
+      }
+      const pointers = new Map<XRHandedness, Pointer>();
+      life.onEnd(() => {
+        for (const p of pointers.values()) this.scene.remove(p.group);
+      });
+      const pointer = (hand: XRHandedness): Pointer => {
+        let p = pointers.get(hand);
+        if (!p) {
+          const group = new Group();
+          group.matrixAutoUpdate = false;
+          const line = new Line(
+            new BufferGeometry().setFromPoints([new Vector3(0, 0, 0), new Vector3(0, 0, -1)]),
+            new LineBasicMaterial({ color: 0x0b7a75 }),
+          );
+          line.scale.z = 4;
+          group.add(line);
+          this.scene.add(group);
+          p = { group, grabbed: null };
+          pointers.set(hand, p);
         }
-        return;
-      }
-      const o = ray.ray.origin;
-      const d = ray.ray.direction;
-      const hitFloor = floorHit([o.x, o.y, o.z], [d.x, d.y, d.z], 50);
-      if (!hitFloor) return;
-      const local = world.worldToLocal(new Vector3(hitFloor[0], 0, hitFloor[2]));
-      if (Math.hypot(local.x, local.z) > ROOM_RADIUS) return;
-      user.x = local.x;
-      user.z = local.z;
-      user.teleports++;
-      moveUser();
-    };
-    const onSelectEnd = (ev: XRInputSourceEvent) => {
-      const p = pointers.get(ev.inputSource.handedness);
-      const g = p?.grabbed;
-      if (!p || !g) return;
-      p.grabbed = null;
-      world.attach(g);
-      const home = room.homes.get(g);
-      if (home) {
-        g.position.copy(home.position);
-        g.quaternion.copy(home.quaternion);
-      }
-    };
-    session.addEventListener('selectstart', onSelectStart);
-    session.addEventListener('selectend', onSelectEnd);
+        return p;
+      };
+      // Pointers follow each input source by handedness, read from the frame (not three.js's
+      // controller slots, which lose their source when a runtime replaces it: found with IWER).
+      const follow = (src: XRInputSource, frame: XRFrame) => {
+        const ref = this.renderer.xr.getReferenceSpace();
+        const pose = ref ? frame.getPose(src.targetRaySpace, ref) : undefined;
+        if (!pose) return null;
+        const p = pointer(src.handedness);
+        p.group.matrix.fromArray(pose.transform.matrix);
+        p.group.matrixWorld.copy(p.group.matrix);
+        return p;
+      };
 
-    // Snap-turn hysteresis per hand: one stick at rest must not re-arm the other (found by IWER).
-    const armed = new Map<XRHandedness, boolean>();
-    this.renderer.setAnimationLoop((_t, frame) => {
-      for (const src of session.inputSources) {
-        follow(src, frame);
-        const axes = src.gamepad?.axes;
-        if (!axes) continue;
-        const x = axes.length >= 4 ? (axes[2] ?? 0) : (axes[0] ?? 0);
-        const r = snapTurn(armed.get(src.handedness) ?? true, x);
-        armed.set(src.handedness, r.armed);
-        user.armed = r.armed;
-        if (r.turn) {
-          user.yaw += r.turn;
-          moveUser();
+      const onSelectStart = (ev: XRInputSourceEvent) => {
+        user.selects++;
+        const p = follow(ev.inputSource, ev.frame);
+        if (!p) return;
+        tmp.identity().extractRotation(p.group.matrixWorld);
+        ray.ray.origin.setFromMatrixPosition(p.group.matrixWorld);
+        ray.ray.direction.set(0, 0, -1).applyMatrix4(tmp);
+        const hit = ray.intersectObjects(room.pickable, true)[0];
+        if (hit) {
+          let o: Object3D | null = hit.object;
+          while (o && !room.pickable.includes(o)) o = o.parent;
+          if (o) {
+            p.grabbed = o;
+            user.grabs++;
+            p.group.attach(o);
+          }
+          return;
         }
-      }
-      this.renderer.render(this.scene, this.camera);
-      this.opts.emit({ type: 'frame' });
-    });
+        const o = ray.ray.origin;
+        const d = ray.ray.direction;
+        const hitFloor = floorHit([o.x, o.y, o.z], [d.x, d.y, d.z], 50);
+        if (!hitFloor) return;
+        const local = world.worldToLocal(new Vector3(hitFloor[0], 0, hitFloor[2]));
+        if (Math.hypot(local.x, local.z) > ROOM_RADIUS) return;
+        user.x = local.x;
+        user.z = local.z;
+        user.teleports++;
+        placeRoom();
+      };
+      const onSelectEnd = (ev: XRInputSourceEvent) => {
+        const p = pointers.get(ev.inputSource.handedness);
+        const g = p?.grabbed;
+        if (!p || !g) return;
+        p.grabbed = null;
+        world.attach(g);
+        const home = room.homes.get(g);
+        if (home) {
+          g.position.copy(home.position);
+          g.quaternion.copy(home.quaternion);
+        }
+      };
+      session.addEventListener('selectstart', onSelectStart);
+      session.addEventListener('selectend', onSelectEnd);
+      life.onEnd(() => {
+        session.removeEventListener('selectstart', onSelectStart);
+        session.removeEventListener('selectend', onSelectEnd);
+      });
 
-    session.addEventListener('end', () => {
-      session.removeEventListener('selectstart', onSelectStart);
-      session.removeEventListener('selectend', onSelectEnd);
-      for (const p of pointers.values()) this.scene.remove(p.group);
-      this.scene.remove(room.group);
-      this.scene.background = null;
-      this.afterSession('vr');
-    });
+      // Snap-turn hysteresis per hand: one stick at rest must not re-arm the other (found by IWER).
+      // The turn pivots on the head: the room point under it stays under it.
+      const armed = new Map<XRHandedness, boolean>();
+      this.renderer.setAnimationLoop((_t, frame) => {
+        for (const src of session.inputSources) {
+          follow(src, frame);
+          const axes = src.gamepad?.axes;
+          if (!axes) continue;
+          const x = axes.length >= 4 ? (axes[2] ?? 0) : (axes[0] ?? 0);
+          const r = snapTurn(armed.get(src.handedness) ?? true, x);
+          armed.set(src.handedness, r.armed);
+          user.armed = r.armed;
+          if (r.turn) {
+            const here = underHead();
+            user.x = here.x;
+            user.z = here.z;
+            user.yaw += r.turn;
+            placeRoom();
+          }
+        }
+        this.renderer.render(this.scene, this.camera);
+        this.flushPhoto();
+        this.opts.emit({ type: 'frame' });
+      });
+    } catch (err) {
+      return this.fail(session, err);
+    }
   }
 
   private afterSession(mode: 'ar' | 'vr'): void {
     this.session = null;
+    for (const r of this.pendingPhoto.splice(0)) r(null);
     this.stage.visible = true;
     this.stage.position.set(0, 0, 0);
     this.stage.rotation.set(0, 0, 0);
+    // Light estimation moved the sun: restore the studio light (code review CR-9).
+    this.sun.position.copy(SUN_POSITION);
+    this.sun.intensity = SUN_INTENSITY;
     this.setScale(1);
     this.last = 0;
     this.resize();
-    this.renderer.setAnimationLoop((t) => {
-      this.frame3D(t);
-    });
+    if (!this.disposed)
+      this.renderer.setAnimationLoop((t) => {
+        this.frame3D(t);
+      });
     this.opts.emit({ type: 'xr-session-end', mode });
   }
 
   async endSession(): Promise<void> {
-    await this.session?.end();
+    await this.session?.end().catch(() => undefined);
   }
 
+  private disposed = false;
+
   dispose(): void {
+    this.disposed = true;
+    void this.endSession();
     this.renderer.setAnimationLoop(null);
     this.resizeObserver?.disconnect();
+    for (const p of this.cache.values()) void p.then(disposeTree, () => undefined);
+    this.cache.clear();
     this.renderer.dispose();
     this.renderer.domElement.remove();
+  }
+
+  /** Neutral room: floor disc, pedestals on a ring, one model per pedestal (fitted, never enlarged). */
+  private async buildRoom(items: RoomItem[]): Promise<Room> {
+    const group = new Group();
+    const floor = new Mesh(
+      new CircleGeometry(5.5, 48).rotateX(-Math.PI / 2),
+      new MeshStandardMaterial({ color: 0xc9d3d1 }),
+    );
+    group.add(floor);
+    const plinth = new CylinderGeometry(PEDESTAL_SIZE / 2, PEDESTAL_SIZE / 2, PEDESTAL_TOP, 24);
+    const plinthMat = new MeshStandardMaterial({ color: 0xf4f6f5 });
+    const slots = pedestalLayout(items.length);
+    const pickable: Object3D[] = [];
+    const homes = new Map<Object3D, { position: Vector3; quaternion: Quaternion }>();
+    // Models come from the per-engine cache: entering VR again loads nothing (code review CR-10).
+    const models = await Promise.all(items.map((it) => this.load(it.src)));
+    models.forEach((m, i) => {
+      const s = slots[i];
+      if (!s) return;
+      const ped = new Mesh(plinth, plinthMat);
+      ped.position.set(s.x, PEDESTAL_TOP / 2, s.z);
+      group.add(ped);
+      const holder = new Group();
+      holder.add(m.root.clone());
+      holder.scale.setScalar(fitOnPedestal({ x: m.size.x, y: m.size.y, z: m.size.z }));
+      holder.position.set(s.x, PEDESTAL_TOP, s.z);
+      holder.rotation.y = s.yaw;
+      holder.name = items[i]?.label ?? '';
+      group.add(holder);
+      pickable.push(holder);
+      homes.set(holder, {
+        position: holder.position.clone(),
+        quaternion: holder.quaternion.clone(),
+      });
+    });
+    return { group, pickable, homes };
   }
 }
 
@@ -607,40 +793,17 @@ interface Room {
   homes: Map<Object3D, { position: Vector3; quaternion: Quaternion }>;
 }
 
-/** Neutral room: floor disc, pedestals on a ring, one model per pedestal (fitted, never enlarged). */
-async function buildRoom(items: RoomItem[], current: Loaded | null): Promise<Room> {
-  const group = new Group();
-  const floor = new Mesh(
-    new CircleGeometry(5.5, 48).rotateX(-Math.PI / 2),
-    new MeshStandardMaterial({ color: 0xc9d3d1 }),
-  );
-  group.add(floor);
-  const plinth = new CylinderGeometry(PEDESTAL_SIZE / 2, PEDESTAL_SIZE / 2, PEDESTAL_TOP, 24);
-  const plinthMat = new MeshStandardMaterial({ color: 0xf4f6f5 });
-  const slots = pedestalLayout(items.length);
-  const pickable: Object3D[] = [];
-  const homes = new Map<Object3D, { position: Vector3; quaternion: Quaternion }>();
-  const models = await Promise.all(
-    items.map((it, i) =>
-      i === 0 && current && items.length === 1 ? Promise.resolve(current) : loadModel(it.src),
-    ),
-  );
-  models.forEach((m, i) => {
-    const s = slots[i];
-    if (!s) return;
-    const ped = new Mesh(plinth, plinthMat);
-    ped.position.set(s.x, PEDESTAL_TOP / 2, s.z);
-    group.add(ped);
-    const holder = new Group();
-    const root = m.root.clone();
-    holder.add(root);
-    holder.scale.setScalar(fitOnPedestal({ x: m.size.x, y: m.size.y, z: m.size.z }));
-    holder.position.set(s.x, PEDESTAL_TOP, s.z);
-    holder.rotation.y = s.yaw;
-    holder.name = items[i]?.label ?? '';
-    group.add(holder);
-    pickable.push(holder);
-    homes.set(holder, { position: holder.position.clone(), quaternion: holder.quaternion.clone() });
+/** Frees the GPU resources of a loaded model (geometries, materials, textures). */
+function disposeTree(m: Loaded): void {
+  m.root.traverse((o) => {
+    if (!(o instanceof Mesh)) return;
+    (o.geometry as BufferGeometry).dispose();
+    const mats: unknown[] = Array.isArray(o.material) ? o.material : [o.material];
+    for (const mat of mats) {
+      if (mat instanceof MeshStandardMaterial) {
+        mat.map?.dispose();
+        mat.dispose();
+      }
+    }
   });
-  return { group, pickable, homes };
 }

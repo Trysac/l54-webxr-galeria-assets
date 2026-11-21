@@ -1,7 +1,10 @@
 /** Site dictionaries (ES/EN). Keys must match; tests/unit/i18n.test.ts checks parity. */
 export type Locale = 'es' | 'en';
-export const LOCALES: readonly Locale[] = ['en', 'es'];
-export const REPO_URL = 'https://github.com/Trysac/l54-webxr-galeria-assets';
+export const LOCALES: readonly Locale[] = SHOWCASE.locales;
+import { SHOWCASE } from '../../showcase.config.ts';
+
+export const REPO_URL = SHOWCASE.links.repo;
+export const REPO_PUBLIC = SHOWCASE.repoPublic;
 
 const en = {
   'site.name': 'XR Showroom',

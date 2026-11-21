@@ -33,14 +33,14 @@ algo poco común en repositorios públicos.
 
 ## Medido (generado desde `evidence/metrics.json`, `assets/report.json` y `.cache/dist-report.json`)
 
-|                                |                                                                                                                                                                           |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Pipeline de assets             | 12 glb: 323.520 → 113.404 bytes (−64,9 %, −60,7 % con gzip); validador de Khronos con 0 errores y 0 avisos                                                                |
-| USDZ                           | 12/12 pasan los 30 validadores de Pixar USD y las reglas de Quick Look                                                                                                    |
-| Primer fotograma del visor 3D  | mediana de 1.269 ms con 4G lenta simulada (objetivo < 1.500 ms)                                                                                                           |
-| JavaScript                     | 11 KB gzip al llegar; 173 KB al abrir el visor (presupuesto 180 KB)                                                                                                       |
-| Lighthouse móvil, mediana de 3 | 99–100 rendimiento, 100 accesibilidad, 100 buenas prácticas, 100 SEO en 5 rutas                                                                                           |
-| Pruebas                        | 73 unitarias (97 % de la lógica pura), 15 e2e en Chromium y Pixel 7, incluidas las sesiones RA/RV con IWER; axe con 0 problemas graves en todas las rutas, claro y oscuro |
+|                                |                                                                                                                                                                                                                     |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pipeline de assets             | 12 glb: 323.520 → 113.404 bytes (−64,9 %, −60,7 % con gzip); validador de Khronos con 0 errores y 0 avisos                                                                                                          |
+| USDZ                           | 12/12 pasan los 30 validadores de Pixar USD y las reglas de Quick Look                                                                                                                                              |
+| Primer fotograma del visor 3D  | mediana de 1.280 ms con 4G lenta simulada (objetivo < 1.500 ms)                                                                                                                                                     |
+| JavaScript                     | 12 KB gzip al llegar; 174 KB al abrir el visor (presupuesto 180 KB)                                                                                                                                                 |
+| Lighthouse móvil, mediana de 3 | 99–100 rendimiento, 100 accesibilidad, 100 buenas prácticas, 100 SEO en 5 rutas                                                                                                                                     |
+| Pruebas                        | 80 unitarias (98 % de la lógica pura); 36 e2e en Chromium, Pixel 7, WebKit e iPhone 14, incluidas las sesiones RA/RV con IWER y 16 capturas visuales; axe con 0 problemas graves en todas las rutas, claro y oscuro |
 
 Aún sin medir: fps en un Quest real y en un Android de gama media, y la prueba en dispositivos
 reales de RA y Quick Look (pendientes de Miguel). Hasta entonces, **la RV está probada solo en

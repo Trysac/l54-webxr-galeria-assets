@@ -12,4 +12,4 @@ paths = ['''(^|/)\.env\.example$''']
 
 [[allowlists]]
 description = "Documented placeholder values used in docs and examples"
-regexes = ['''(?i)(change-me|replace-me|your-[a-z-]+-here|sk-example|example-key)''']
+regexes = ['''(?i)^(change-me|replace-me|your-[a-z-]+-here|sk-example|example-key)$''']
