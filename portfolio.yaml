@@ -25,6 +25,13 @@ outcomes:
 evidence:
   - { kind: eval, source: evidence/metrics.json, date: '2026-11-21' }
   - { kind: other, source: assets/report.json, date: '2026-11-21' }
+media:
+  cover: docs/img/gallery-light.png
+  gallery:
+    - docs/img/gallery-dark.png
+    - docs/img/asset-light.png
+    - docs/img/mobile-light.png
+    - docs/img/mobile-dark.png
 highlights: [webxr, gltf-pipeline, web-component, xr-testing]
 visibility: private
 draft: true
