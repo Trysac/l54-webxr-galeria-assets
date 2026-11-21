@@ -15,10 +15,20 @@ import { t } from '../i18n/index.ts';
     <script is:inline set:html={THEME_INIT} />
   </head>
   <body>
-    <main id="main" class="container">
+    <header class="site-header">
+      <div class="container bar">
+        <a class="brand" href="/en/">
+          XR Showroom
+        </a>
+      </div>
+    </header>
+    <main id="main" class="container prose">
       <h1>{t('en', 'notfound.title')}</h1>
-      <p lang="es">{t('es', 'notfound.title')}</p>
-      <ul>
+      <p class="lead">{t('en', 'notfound.body')}</p>
+      <p class="lead" lang="es">
+        <strong>{t('es', 'notfound.title')}.</strong> {t('es', 'notfound.body')}
+      </p>
+      <ul class="link-list">
         <li>
           <a href="/en/">{t('en', 'notfound.back')}</a>
         </li>
