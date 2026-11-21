@@ -26,16 +26,33 @@ const done = es
       'AA contrast checked for every text and background colour pair, in light and dark themes.',
     ];
 const limits = es
-  ? ['Las sesiones inmersivas (RA y RV) dependen de gestos y del espacio físico; la vista 3D y los datos son la alternativa equivalente.']
-  : ['Immersive sessions (AR and VR) rely on gestures and physical space; the 3D view and the data are the equivalent alternative.'];
+  ? [
+      'Las sesiones inmersivas (RA y RV) dependen de gestos y del espacio físico; la vista 3D y los datos son la alternativa equivalente.',
+    ]
+  : [
+      'Immersive sessions (AR and VR) rely on gestures and physical space; the 3D view and the data are the equivalent alternative.',
+    ];
 ---
 
-<Showcase locale={locale} title={t(locale, 'a11y.title')} description={done[0] ?? ''} path="accessibility/">
+<Showcase
+  locale={locale}
+  title={t(locale, 'a11y.title')}
+  description={done[0] ?? ''}
+  path="accessibility/"
+>
   <div class="prose">
     <h1>{t(locale, 'a11y.title')}</h1>
-    <ul>{done.map((d) => <li>{d}</li>)}</ul>
+    <ul>
+      {done.map((d) => (
+        <li>{d}</li>
+      ))}
+    </ul>
     <h2>{es ? 'Limitaciones conocidas' : 'Known limitations'}</h2>
-    <ul>{limits.map((d) => <li>{d}</li>)}</ul>
+    <ul>
+      {limits.map((d) => (
+        <li>{d}</li>
+      ))}
+    </ul>
     <p>{es ? 'Revisado el 2026-11-21.' : 'Reviewed on 2026-11-21.'}</p>
   </div>
 </Showcase>

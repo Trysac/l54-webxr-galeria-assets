@@ -14,7 +14,10 @@ const r = loadReport().totals;
 const tris = assets.reduce((n, a) => n + a.stats.triangles, 0);
 const stats: [string, string][] = [
   [String(r.assets), es ? 'assets (3 kits de L35)' : 'assets (3 L35 kits)'],
-  [`−${pct(r.reduction_pct, locale)}`, es ? 'bytes glTF tras el pipeline' : 'glTF bytes after the pipeline'],
+  [
+    `−${pct(r.reduction_pct, locale)}`,
+    es ? 'bytes glTF tras el pipeline' : 'glTF bytes after the pipeline',
+  ],
   [`${kb(r.bytes, locale)} KB`, es ? 'los 12 glb juntos' : 'all 12 glb files together'],
   [int(tris, locale), es ? 'triángulos en total' : 'triangles in total'],
 ];
@@ -37,36 +40,76 @@ const steps = es
     ];
 const compat: [string, string, string][] = es
   ? [
-      ['Chrome para Android (ARCore)', 'RA inmersiva con hit-test, 3D', 'Emulador IWER en CI; teléfono real pendiente (Miguel)'],
-      ['Navegador de Meta Quest', 'RV inmersiva, mandos y manos, 3D', 'Emulador IWER (Quest 3) en CI; casco real pendiente'],
-      ['Safari en iPhone y iPad', 'RA con Quick Look (USDZ), 3D', 'USDZ validado con USD; dispositivo real pendiente'],
-      ['Chrome, Edge, Firefox y Safari de escritorio', 'Visor 3D', 'Playwright en Chromium, Firefox y WebKit'],
+      [
+        'Chrome para Android (ARCore)',
+        'RA inmersiva con hit-test, 3D',
+        'Emulador IWER en CI; teléfono real pendiente (Miguel)',
+      ],
+      [
+        'Navegador de Meta Quest',
+        'RV inmersiva, mandos y manos, 3D',
+        'Emulador IWER (Quest 3) en CI; casco real pendiente',
+      ],
+      [
+        'Safari en iPhone y iPad',
+        'RA con Quick Look (USDZ), 3D',
+        'USDZ validado con USD; dispositivo real pendiente',
+      ],
+      [
+        'Chrome, Edge, Firefox y Safari de escritorio',
+        'Visor 3D',
+        'Playwright en Chromium, Firefox y WebKit',
+      ],
       ['Sin WebGL o sin JavaScript', 'Póster y datos', 'Prueba e2e con WebGL desactivado'],
     ]
   : [
-      ['Chrome on Android (ARCore)', 'Immersive AR with hit-test, 3D', 'IWER emulator in CI; real phone pending (Miguel)'],
-      ['Meta Quest browser', 'Immersive VR, controllers and hands, 3D', 'IWER emulator (Quest 3) in CI; real headset pending'],
-      ['Safari on iPhone and iPad', 'AR with Quick Look (USDZ), 3D', 'USDZ checked with USD validators; real device pending'],
-      ['Desktop Chrome, Edge, Firefox and Safari', '3D viewer', 'Playwright on Chromium, Firefox and WebKit'],
+      [
+        'Chrome on Android (ARCore)',
+        'Immersive AR with hit-test, 3D',
+        'IWER emulator in CI; real phone pending (Miguel)',
+      ],
+      [
+        'Meta Quest browser',
+        'Immersive VR, controllers and hands, 3D',
+        'IWER emulator (Quest 3) in CI; real headset pending',
+      ],
+      [
+        'Safari on iPhone and iPad',
+        'AR with Quick Look (USDZ), 3D',
+        'USDZ checked with USD validators; real device pending',
+      ],
+      [
+        'Desktop Chrome, Edge, Firefox and Safari',
+        '3D viewer',
+        'Playwright on Chromium, Firefox and WebKit',
+      ],
       ['No WebGL or no JavaScript', 'Poster and data', 'e2e test with WebGL disabled'],
     ];
 ---
 
-<Showcase locale={locale} title={t(locale, 'about.title')} description={t(locale, 'site.tagline')} path="about/" current="about">
+<Showcase
+  locale={locale}
+  title={t(locale, 'about.title')}
+  description={t(locale, 'site.tagline')}
+  path="about/"
+  current="about"
+>
   <h1>{t(locale, 'about.title')}</h1>
   <h2>{t(locale, 'about.metrics')}</h2>
   <ul class="stats">
-    {
-      stats.map(([v, l]) => (
-        <li>
-          <strong>{v}</strong>
-          {l}
-        </li>
-      ))
-    }
+    {stats.map(([v, l]) => (
+      <li>
+        <strong>{v}</strong>
+        {l}
+      </li>
+    ))}
   </ul>
   <h2>{t(locale, 'about.pipeline')}</h2>
-  <ol class="prose">{steps.map((s) => <li>{s}</li>)}</ol>
+  <ol class="prose">
+    {steps.map((s) => (
+      <li>{s}</li>
+    ))}
+  </ol>
   <h2>{t(locale, 'about.compat')}</h2>
   <div class="table-wrap">
     <table>
@@ -78,24 +121,22 @@ const compat: [string, string, string][] = es
         </tr>
       </thead>
       <tbody>
-        {
-          compat.map(([b, m, v]) => (
-            <tr>
-              <td>{b}</td>
-              <td>{m}</td>
-              <td>{v}</td>
-            </tr>
-          ))
-        }
+        {compat.map(([b, m, v]) => (
+          <tr>
+            <td>{b}</td>
+            <td>{m}</td>
+            <td>{v}</td>
+          </tr>
+        ))}
       </tbody>
     </table>
   </div>
   <p class="prose">
-    {
-      es
-        ? 'Sin motor de juego: three.js dentro de un web component de Lit, con three.js cargado solo al abrir el visor. Las decisiones están en los ADR del repositorio.'
-        : 'No game engine: three.js inside a Lit web component, with three.js loaded only when the viewer opens. The decisions are in the repository ADRs.'
-    }
-    <a href={`${REPO_URL}/tree/main/docs/adr`} rel="noopener noreferrer">ADR</a>
+    {es
+      ? 'Sin motor de juego: three.js dentro de un web component de Lit, con three.js cargado solo al abrir el visor. Las decisiones están en los ADR del repositorio.'
+      : 'No game engine: three.js inside a Lit web component, with three.js loaded only when the viewer opens. The decisions are in the repository ADRs.'}
+    <a href={`${REPO_URL}/tree/main/docs/adr`} rel="noopener noreferrer">
+      ADR
+    </a>
   </p>
 </Showcase>

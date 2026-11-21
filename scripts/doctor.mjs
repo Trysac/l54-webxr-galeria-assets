@@ -53,12 +53,12 @@ report(
   gitleaks,
   'missing: the ci "secrets" step will fail (winget install Gitleaks.Gitleaks)',
 );
-const python = sh('python --version');
+const venv = existsSync('.tools/venv/Scripts/python.exe') || existsSync('.tools/venv/bin/python');
 report(
-  Boolean(python),
-  'python',
-  python,
-  'missing: needed by the manifest validation step (pyyaml, jsonschema)',
+  venv,
+  'python tools (.tools/venv)',
+  'usd-core, pyyaml, jsonschema',
+  'run: python -m venv .tools/venv && .tools/venv/Scripts/python -m pip install -r requirements-tools.txt',
 );
 const pw = join(process.env.LOCALAPPDATA ?? join(homedir(), '.cache'), 'ms-playwright');
 report(

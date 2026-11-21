@@ -53,7 +53,7 @@ export async function detectCapabilities(env: CapabilityEnv): Promise<Capabiliti
 /** Reads the real browser environment (not unit-tested: covered by the e2e suites). */
 export function browserEnv(): CapabilityEnv {
   const nav = navigator as Navigator & { xr?: XRLike };
-  let webgl = false;
+  let webgl: boolean;
   try {
     const c = document.createElement('canvas');
     webgl = !!(c.getContext('webgl2') ?? c.getContext('webgl'));

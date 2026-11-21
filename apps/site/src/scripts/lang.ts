@@ -4,7 +4,7 @@
  */
 import { chooseLocale } from '../lib/locale.ts';
 
-let saved: string | null = null;
+let saved: string | null;
 try {
   saved = localStorage.getItem('l54-locale');
 } catch {

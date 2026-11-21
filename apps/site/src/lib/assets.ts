@@ -6,7 +6,10 @@
 import report from '../../../../assets/report.json';
 import { xrAsset, type XRAsset } from './schema.ts';
 
-const files = import.meta.glob<unknown>('../content/assets/*.json', { eager: true, import: 'default' });
+const files = import.meta.glob<unknown>('../content/assets/*.json', {
+  eager: true,
+  import: 'default',
+});
 
 const KIT_ORDER = { NAT: 0, SIE: 1, CMP: 2 } as const;
 
@@ -32,5 +35,5 @@ export interface PipelineReport {
 }
 
 export function loadReport(): PipelineReport {
-  return report as PipelineReport;
+  return report;
 }

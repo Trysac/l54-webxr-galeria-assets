@@ -1,5 +1,5 @@
 """Checks every USDZ with Pixar's UsdValidation framework (usd-core, pinned in
-requirements-usd.txt, installed by `make setup` into .tools/venv): every registered validator
+requirements-tools.txt, installed by `make setup` into .tools/venv): every registered validator
 (USDZ package layout and 64-byte alignment, file extensions, encapsulation, material bindings,
 shader compliance, stage metadata...) must report no error or warning. Adds the AR Quick Look
 rules the framework leaves out: Y up, metres, triangulated meshes, PNG/JPEG textures only.

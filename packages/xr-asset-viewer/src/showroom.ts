@@ -50,14 +50,25 @@ export class XRShowroom extends XRAssetViewer {
     const c = this.caps;
     if (!c) return nothing;
     return html`
-      ${c.vr
-        ? html`<button type="button" class="primary" data-mode="vr" @click=${() => void this.enterVR()}>
-            ${this.t('room')}
-          </button>`
-        : nothing}
-      ${c.webgl && this.view !== '3d'
-        ? html`<button type="button" data-mode="3d" @click=${() => void this.open3D()}>${this.t('view3d')}</button>`
-        : nothing}
+      ${
+        c.vr
+          ? html`<button
+              type="button"
+              class="primary"
+              data-mode="vr"
+              @click=${() => void this.enterVR()}
+            >
+              ${this.t('room')}
+            </button>`
+          : nothing
+      }
+      ${
+        c.webgl && this.view !== '3d'
+          ? html`<button type="button" data-mode="3d" @click=${() => void this.open3D()}>
+              ${this.t('view3d')}
+            </button>`
+          : nothing
+      }
     `;
   }
 }

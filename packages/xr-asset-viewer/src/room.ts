@@ -50,7 +50,8 @@ const RELEASE = 0.3;
  * centre before the next step (hysteresis), so holding it does not spin the user.
  */
 export function snapTurn(armed: boolean, axisX: number): { armed: boolean; turn: number } {
-  if (armed && Math.abs(axisX) > ARM) return { armed: false, turn: axisX > 0 ? -SNAP_ANGLE : SNAP_ANGLE };
+  if (armed && Math.abs(axisX) > ARM)
+    return { armed: false, turn: axisX > 0 ? -SNAP_ANGLE : SNAP_ANGLE };
   if (!armed && Math.abs(axisX) < RELEASE) return { armed: true, turn: 0 };
   return { armed, turn: 0 };
 }

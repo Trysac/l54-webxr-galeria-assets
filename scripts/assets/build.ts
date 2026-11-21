@@ -112,12 +112,27 @@ function triangles(doc: Document): number {
   return n;
 }
 
+/** The part of the Khronos validator report we read (the package ships no types). */
+interface ValidatorReport {
+  issues: {
+    numErrors: number;
+    numWarnings: number;
+    numInfos: number;
+    messages: { code: string; message: string }[];
+  };
+}
+const validateBytes = (
+  validator as { validateBytes: (b: Uint8Array, o: object) => Promise<ValidatorReport> }
+).validateBytes;
+
 async function validate(bytes: Uint8Array, name: string) {
-  const report = await validator.validateBytes(bytes, { uri: name, maxIssues: 50 });
+  const report = await validateBytes(bytes, { uri: name, maxIssues: 50 });
   const { numErrors, numWarnings } = report.issues;
   if (numErrors || numWarnings) {
     const msgs = report.issues.messages.map((m) => `${m.code}: ${m.message}`).slice(0, 5);
-    throw new Error(`${name}: glTF validator ${numErrors} errors, ${numWarnings} warnings\n  ${msgs.join('\n  ')}`);
+    throw new Error(
+      `${name}: glTF validator ${numErrors} errors, ${numWarnings} warnings\n  ${msgs.join('\n  ')}`,
+    );
   }
   return { errors: numErrors, warnings: numWarnings, infos: report.issues.numInfos };
 }
@@ -154,7 +169,13 @@ export async function buildOne(s: Source): Promise<Built> {
     weld(),
     quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 16 }),
     meshopt({ encoder: MeshoptEncoder, level: 'high' }),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', lossless: true, effort: 100, resize: [1024, 1024] }),
+    textureCompress({
+      encoder: sharp,
+      targetFormat: 'webp',
+      lossless: true,
+      effort: 100,
+      resize: [1024, 1024],
+    }),
   );
   doc.getRoot().getAsset().generator = 'l54-webxr-galeria-assets scripts/assets/build.ts';
   const glb = await io.writeBinary(doc);
@@ -170,7 +191,11 @@ export async function buildOne(s: Source): Promise<Built> {
     kit: s.kit,
     name: s.name,
     alt: s.alt,
-    files: { glb: `assets/${s.id}.glb`, usdz: `assets/${s.id}.usdz`, poster: `assets/${s.id}.avif` },
+    files: {
+      glb: `assets/${s.id}.glb`,
+      usdz: `assets/${s.id}.usdz`,
+      poster: `assets/${s.id}.avif`,
+    },
     stats: {
       triangles: triangles(doc),
       bytes: glb.byteLength,
@@ -204,7 +229,8 @@ export async function buildOne(s: Source): Promise<Built> {
 
 function compare(file: string, data: Uint8Array | string, stale: string[]) {
   const want = typeof data === 'string' ? Buffer.from(data) : Buffer.from(data);
-  if (!existsSync(file) || !readFileSync(file).equals(want)) stale.push(file.slice(root.length + 1));
+  if (!existsSync(file) || !readFileSync(file).equals(want))
+    stale.push(file.slice(root.length + 1));
 }
 
 async function main() {
@@ -250,7 +276,9 @@ async function main() {
       console.error(`assets are stale (run pnpm assets:build):\n  ${stale.join('\n  ')}`);
       process.exit(1);
     }
-    console.log(`assets up to date: ${built.length} assets, ${total} bytes (−${report.totals.reduction_pct} %), 0 validator errors`);
+    console.log(
+      `assets up to date: ${built.length} assets, ${total} bytes (−${report.totals.reduction_pct} %), 0 validator errors`,
+    );
     return;
   }
   mkdirSync(OUT, { recursive: true });
@@ -258,7 +286,9 @@ async function main() {
   for (const [f, d] of files) writeFileSync(f, d);
   for (const b of built) {
     const r = b.report;
-    console.log(`${r.id}: ${r.bytes_source} → ${r.bytes} bytes (−${r.reduction_pct} %), ${r.triangles} tris`);
+    console.log(
+      `${r.id}: ${r.bytes_source} → ${r.bytes} bytes (−${r.reduction_pct} %), ${r.triangles} tris`,
+    );
   }
   console.log(`total ${totalSource} → ${total} bytes (−${report.totals.reduction_pct} %)`);
 }

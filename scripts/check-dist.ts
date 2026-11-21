@@ -1,11 +1,13 @@
 /**
- * Post-build gate over dist/ (common sheet §6 and §8; reused from L55, ADR 0005):
+ * Post-build gate over dist/ (common sheet §6 and §8, L54 §9; reused from L51/L55):
  *  - HTML validity (html-validate, 0 errors) and no inline style attributes
- *  - CSP: every inline <script>/<style> hashed in the page's meta CSP; scripts only from 'self'
- *  - external links carry rel="noopener noreferrer"; internal links resolve to a file in dist/
- *  - weight budgets: HTML+CSS < 50 KB gz per page; JS < 30 KB gz on pages without an island; case 3
- *    (L55's storefront) keeps L55's own limits: < 25 KB on the cart, < 120 KB on other island pages
- * Writes .cache/dist-report.json (weights per page type) and .cache/external-links.txt.
+ *  - CSP: every inline <script>/<style> hashed in the page's meta CSP; scripts only from 'self';
+ *    no 'unsafe-inline'/'unsafe-eval' ('wasm-unsafe-eval' only, for the meshopt decoder, ADR 0004)
+ *  - external links carry rel="noopener noreferrer"; internal links and referenced files exist
+ *  - weight budgets (gzip): HTML+CSS < 50 KB per page; JS loaded on arrival < 30 KB, < 120 KB on
+ *    pages with the viewer; the viewer once opened (component + lazy three.js) < 180 KB; that plus
+ *    the largest model < 250 KB (L54 §9)
+ * Writes .cache/dist-report.json and .cache/external-links.txt.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
@@ -26,17 +28,11 @@ function walk(dir: string): string[] {
   });
 }
 const files = walk(dist);
-// The aged "before" sites fail on purpose (ADR 0001). Case 3 (L55's build) is gated here too
-// (review A10), except L55's CMS under admin/, which is not part of the redesign.
-const htmlFiles = files.filter(
-  (f) =>
-    f.endsWith('.html') && !f.includes(`${sep}admin${sep}`) && !f.includes(`${sep}antes${sep}`),
-);
+const htmlFiles = files.filter((f) => f.endsWith('.html'));
 const problems: string[] = [];
 const external = new Set<string>();
 const gz = (buf: Buffer | string) => gzipSync(buf).length;
 const kb = (n: number) => Math.round((n / 1024) * 10) / 10;
-
 const validator = new HtmlValidate(new FileSystemConfigLoader());
 
 function resolveUrl(fromFile: string, href: string): string | null {
@@ -48,33 +44,47 @@ function resolveUrl(fromFile: string, href: string): string | null {
   return abs;
 }
 
-function jsGraph(entries: string[], fromFile: string): Set<string> {
-  const seen = new Set<string>();
-  const queue = entries.map((e) => resolveUrl(fromFile, e)).filter((x): x is string => Boolean(x));
-  while (queue.length) {
-    const f = queue.pop() as string;
-    if (seen.has(f) || !existsSync(f)) continue;
-    seen.add(f);
-    const src = readFileSync(f, 'utf8');
-    for (const m of src.matchAll(/(?:from|import)\s*\(?\s*["']([^"']+\.js)["']/g)) {
-      const dep = resolveUrl(f, m[1] ?? '');
-      if (dep) queue.push(dep);
+/** Files reached by static imports from the entries, and those reached only through import(). */
+function jsGraph(entries: string[], fromFile: string): { initial: Set<string>; lazy: Set<string> } {
+  const initial = new Set<string>();
+  const lazy = new Set<string>();
+  const dynamic: string[] = [];
+  const visit = (start: string[], into: Set<string>, from: string) => {
+    const queue = start
+      .map((e) => (existsSync(e) ? e : resolveUrl(from, e)))
+      .filter((x): x is string => Boolean(x));
+    while (queue.length) {
+      const f = queue.pop() as string;
+      if (into.has(f) || initial.has(f) || !existsSync(f)) continue;
+      into.add(f);
+      const src = readFileSync(f, 'utf8');
+      for (const m of src.matchAll(/(?:from\s*|import\s*)["']([^"']+\.js)["']/g)) {
+        const dep = resolveUrl(f, m[1] ?? '');
+        if (dep) queue.push(dep);
+      }
+      for (const m of src.matchAll(/import\(\s*["'`]([^"'`]+\.js)["'`]\s*\)/g)) {
+        const dep = resolveUrl(f, m[1] ?? '');
+        if (dep) dynamic.push(dep);
+      }
     }
-  }
-  return seen;
+  };
+  visit(entries, initial, fromFile);
+  visit(dynamic.splice(0), lazy, fromFile);
+  for (const f of initial) lazy.delete(f);
+  return { initial, lazy };
 }
 
-const report: Record<string, { html_gz: number; css_gz: number; js_gz: number; total_gz: number }> =
-  {};
+const glbs = files.filter((f) => f.endsWith('.glb'));
+const largestGlb = Math.max(0, ...glbs.map((f) => gz(readFileSync(f))));
+const report: Record<
+  string,
+  { html_gz: number; css_gz: number; js_gz: number; viewer_js_gz: number }
+> = {};
 for (const file of htmlFiles) {
   const rel = relative(dist, file).split(sep).join('/');
   const html = readFileSync(file, 'utf8');
 
-  // Astro emits this one framework style tag next to the first island; it is CSP-hashed and harmless in <body>.
-  const res = await validator.validateString(
-    html.replace('<style>astro-island,astro-slot,astro-static-slot{display:contents}</style>', ''),
-    file,
-  );
+  const res = await validator.validateString(html, file);
   if (!res.valid)
     for (const r of res.results)
       for (const m of r.messages)
@@ -85,14 +95,14 @@ for (const file of htmlFiles) {
   const cspMeta =
     /<meta http-equiv="content-security-policy" content="([^"]+)"/i.exec(html)?.[1] ?? '';
   if (!cspMeta) problems.push(`${rel}: missing CSP meta`);
-  if (/unsafe-inline|unsafe-eval/.test(cspMeta)) problems.push(`${rel}: CSP allows unsafe-*`);
+  if (/'unsafe-(inline|eval|hashes)'/.test(cspMeta)) problems.push(`${rel}: CSP allows 'unsafe-*'`);
   // eslint-disable-next-line security/detect-unsafe-regex -- input is our own build output, not user data
   for (const m of html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)) {
     const attrs = m[1] ?? '';
     const body = m[2] ?? '';
     const src = /\ssrc="([^"]+)"/.exec(attrs)?.[1];
     if (src) {
-      if (src.startsWith('http:') || src.startsWith('https:') || src.startsWith('//'))
+      if (['http:', 'https:', '//'].some((p) => src.startsWith(p)))
         problems.push(`${rel}: external script ${src}`);
       continue;
     }
@@ -120,10 +130,7 @@ for (const file of htmlFiles) {
     const attrs = `${m[1] ?? ''} ${m[3] ?? ''}`;
     if (/^https?:\/\//.test(href)) {
       external.add(href);
-      if (
-        !/rel="[^"]*noopener[^"]*noreferrer|rel="[^"]*noreferrer[^"]*noopener/.test(attrs) &&
-        !href.includes('example.com')
-      )
+      if (!/rel="[^"]*noopener[^"]*noreferrer|rel="[^"]*noreferrer[^"]*noopener/.test(attrs))
         problems.push(`${rel}: external link without rel="noopener noreferrer": ${href}`);
       continue;
     }
@@ -131,63 +138,62 @@ for (const file of htmlFiles) {
     const target = resolveUrl(file, href);
     if (!target || !existsSync(target)) problems.push(`${rel}: broken internal link ${href}`);
   }
-  if (
-    /target="_blank"/.test(html) &&
-    !/target="_blank"[^>]*rel="noopener noreferrer"|rel="noopener noreferrer"[^>]*target="_blank"/.test(
-      html,
-    )
-  )
-    problems.push(`${rel}: target=_blank without noopener`);
+  for (const m of html.matchAll(/\s(?:src|poster|usdz|catalog)="(\/[^"]+)"/g)) {
+    const target = resolveUrl(file, m[1] ?? '');
+    if (!target || !existsSync(target)) problems.push(`${rel}: missing file ${m[1] ?? ''}`);
+  }
 
   const cssFiles = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]+href="([^"]+)"/g)]
     .map((m) => resolveUrl(file, m[1] ?? ''))
     .filter((x): x is string => Boolean(x) && existsSync(x as string));
   const cssGz = cssFiles.reduce((n, f) => n + gz(readFileSync(f)), 0);
-  const entries = [
-    ...[...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1] ?? ''),
-    ...[...html.matchAll(/(?:component|renderer)-url="([^"]+)"/g)].map((m) => m[1] ?? ''),
-  ];
-  const jsGz = [...jsGraph(entries, file)].reduce((n, f) => n + gz(readFileSync(f)), 0);
+  const entries = [...html.matchAll(/<script[^>]+src="([^"]+)"/g)].map((m) => m[1] ?? '');
+  const { initial, lazy } = jsGraph(entries, file);
+  const jsGz = [...initial].reduce((n, f) => n + gz(readFileSync(f)), 0);
+  const lazyGz = [...lazy].reduce((n, f) => n + gz(readFileSync(f)), 0);
   const htmlGz = gz(html);
-  const type =
-    rel
-      .replace(/^demos\/[^/]+\/despues\/(es|en)\//, '')
-      .replace(/\/[^/]+\/index\.html$/, '/:slug')
-      .replace(/index\.html$/, '') || 'root';
+  const hasViewer = /<xr-(asset-viewer|showroom)\s[^>]*\ssrc=/.test(html);
   report[rel] = {
     html_gz: kb(htmlGz),
     css_gz: kb(cssGz),
     js_gz: kb(jsGz),
-    total_gz: kb(htmlGz + cssGz + jsGz),
+    viewer_js_gz: kb(jsGz + lazyGz),
   };
   if (htmlGz + cssGz > 50 * 1024)
     problems.push(`${rel}: HTML+CSS ${String(kb(htmlGz + cssGz))} KB gz > 50 KB`);
-  const isCart = /\/cart\/index\.html$/.test(rel);
-  const hasBigIsland = /\/(checkout|thanks|search|s\/[^/]+)\/index\.html$/.test(rel);
-  const limit = isCart ? 25 : hasBigIsland ? 120 : 30;
+  const limit = hasViewer ? 120 : 30;
   if (jsGz > limit * 1024)
-    problems.push(`${rel} (${type}): JS ${String(kb(jsGz))} KB gz > ${String(limit)} KB`);
+    problems.push(`${rel}: JS on arrival ${String(kb(jsGz))} KB gz > ${String(limit)} KB`);
+  if (hasViewer) {
+    if (lazy.size === 0) problems.push(`${rel}: three.js is not lazy-loaded`);
+    if (jsGz + lazyGz > 180 * 1024)
+      problems.push(`${rel}: viewer JS ${String(kb(jsGz + lazyGz))} KB gz > 180 KB`);
+    if (jsGz + lazyGz + largestGlb > 250 * 1024)
+      problems.push(
+        `${rel}: viewer JS + largest model ${String(kb(jsGz + lazyGz + largestGlb))} KB gz > 250 KB`,
+      );
+  }
 }
 
 mkdirSync('.cache', { recursive: true });
-writeFileSync('.cache/dist-report.json', JSON.stringify(report, null, 2));
+writeFileSync(
+  '.cache/dist-report.json',
+  JSON.stringify({ largest_glb_gz: kb(largestGlb), pages: report }, null, 2),
+);
 writeFileSync('.cache/external-links.txt', [...external].sort().join('\n') + '\n');
 console.log(
   `check-dist: ${String(htmlFiles.length)} pages, ${String(external.size)} external links listed in .cache/external-links.txt`,
 );
-const pick = (k: string) => report[k];
 for (const k of [
-  'cafe/es/index.html',
-  'cafe/es/c/cafes/index.html',
-  'cafe/es/p/CAF-MEDIO-250/index.html',
-  'cafe/es/cart/index.html',
-  'cafe/es/checkout/index.html',
-  'pranika/es/s/SRV-CLASE-60/index.html',
+  'en/index.html',
+  'en/assets/sie-well/index.html',
+  'en/vr-room/index.html',
+  'en/about/index.html',
 ]) {
-  const r = pick(k);
+  const r = report[k];
   if (r)
     console.log(
-      `  ${k}: html ${String(r.html_gz)} KB, css ${String(r.css_gz)} KB, js ${String(r.js_gz)} KB (gz)`,
+      `  ${k}: html ${String(r.html_gz)} KB, css ${String(r.css_gz)} KB, js ${String(r.js_gz)} KB, viewer opened ${String(r.viewer_js_gz)} KB (gz)`,
     );
 }
 if (problems.length) {

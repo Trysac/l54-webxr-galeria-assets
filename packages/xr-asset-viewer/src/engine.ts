@@ -34,12 +34,16 @@ import {
   Box3,
   Matrix4,
   WebGLRenderer,
-  type Texture,
-  type XRTargetRaySpace,
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { applyGesture, clampScale, twoFinger, type ScaleLimits, type TwoFinger } from './measure.ts';
+import {
+  applyGesture,
+  clampScale,
+  twoFinger,
+  type ScaleLimits,
+  type TwoFinger,
+} from './measure.ts';
 import {
   applyDrag,
   applyKey,
@@ -49,7 +53,14 @@ import {
   initialOrbit,
   type OrbitState,
 } from './orbit.ts';
-import { fitOnPedestal, floorHit, pedestalLayout, PEDESTAL_SIZE, PEDESTAL_TOP, snapTurn } from './room.ts';
+import {
+  fitOnPedestal,
+  floorHit,
+  pedestalLayout,
+  PEDESTAL_SIZE,
+  PEDESTAL_TOP,
+  snapTurn,
+} from './room.ts';
 
 export type EngineEvent =
   | { type: 'xr-session-start'; mode: 'ar' | 'vr' }
@@ -79,7 +90,18 @@ interface Loaded {
   radius: number;
 }
 
+/** WebXR Lighting Estimation (not in the DOM typings yet). */
+interface LightEstimate {
+  primaryLightDirection: DOMPointReadOnly;
+  primaryLightIntensity: DOMPointReadOnly;
+}
+type LightSession = XRSession & { requestLightProbe?: () => Promise<object> };
+type LightFrame = XRFrame & { getLightEstimate?: (probe: object) => LightEstimate | null };
+
 type XRSystemLike = { requestSession(mode: string, init?: XRSessionInit): Promise<XRSession> };
+
+/** Teleport targets must stay on the floor disc (radius 5.5 m) with a margin. */
+const ROOM_RADIUS = 5;
 
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
@@ -90,12 +112,10 @@ async function loadModel(src: string): Promise<Loaded> {
   const root = new Group();
   root.add(gltf.scene);
   gltf.scene.traverse((o) => {
-    const mesh = o as Mesh;
-    if (!mesh.isMesh) return;
-    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    if (!(o instanceof Mesh)) return;
+    const mats: unknown[] = Array.isArray(o.material) ? o.material : [o.material];
     for (const m of mats) {
-      const map = (m as MeshStandardMaterial).map as Texture | null;
-      if (map) map.colorSpace = SRGBColorSpace;
+      if (m instanceof MeshStandardMaterial && m.map) m.map.colorSpace = SRGBColorSpace;
     }
   });
   const box = new Box3().setFromObject(gltf.scene);
@@ -147,7 +167,11 @@ export class Engine {
 
   private constructor(opts: EngineOptions) {
     this.opts = opts;
-    this.renderer = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    this.renderer = new WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      preserveDrawingBuffer: true,
+    });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.outputColorSpace = SRGBColorSpace;
     this.renderer.xr.enabled = true;
@@ -197,7 +221,12 @@ export class Engine {
     });
     canvas.addEventListener('pointermove', (ev) => {
       if (!this.drag) return;
-      this.orbit = applyDrag(this.orbit, ev.clientX - this.drag.x, ev.clientY - this.drag.y, canvas.clientWidth);
+      this.orbit = applyDrag(
+        this.orbit,
+        ev.clientX - this.drag.x,
+        ev.clientY - this.drag.y,
+        canvas.clientWidth,
+      );
       this.drag = { x: ev.clientX, y: ev.clientY };
     });
     const end = () => {
@@ -250,6 +279,9 @@ export class Engine {
   }
 
   /** Current orbit (read by tests through the element). */
+  /** VR rig state (position in the room, yaw, counters), read by tests through the element. */
+  readonly vr = { x: 0, z: 0, yaw: 0, armed: true, selects: 0, teleports: 0, grabs: 0, items: 0 };
+
   get orbitState(): OrbitState {
     return { ...this.orbit };
   }
@@ -283,9 +315,9 @@ export class Engine {
     const source = await session.requestHitTestSource?.({ space: viewer });
     let lastHit: XRHitTestResult | null = null;
     let anchor: XRAnchor | null = null;
-    let probe: XRLightProbe | null = null;
+    let probe: object | null = null;
     try {
-      probe = (await session.requestLightProbe?.()) ?? null;
+      probe = (await (session as LightSession).requestLightProbe?.()) ?? null;
     } catch {
       probe = null; // light-estimation not granted
     }
@@ -297,7 +329,8 @@ export class Engine {
       placed.done = true;
       anchor?.delete();
       anchor = null;
-      void lastHit.createAnchor?.()
+      void lastHit
+        .createAnchor?.()
         .then((a) => {
           anchor = a;
         })
@@ -313,7 +346,9 @@ export class Engine {
     const pts = (ev: TouchEvent) => {
       const a = ev.touches[0];
       const b = ev.touches[1];
-      return a && b ? twoFinger({ x: a.clientX, y: a.clientY }, { x: b.clientX, y: b.clientY }) : null;
+      return a && b
+        ? twoFinger({ x: a.clientX, y: a.clientY }, { x: b.clientX, y: b.clientY })
+        : null;
     };
     const onTouch = (ev: TouchEvent) => {
       const tf = pts(ev);
@@ -335,7 +370,7 @@ export class Engine {
 
     this.renderer.setAnimationLoop((_t, frame) => {
       const ref = this.renderer.xr.getReferenceSpace();
-      if (frame && ref && source) {
+      if (ref && source) {
         const hits = frame.getHitTestResults(source);
         lastHit = hits[0] ?? null;
         const pose = lastHit?.getPose(ref);
@@ -346,10 +381,13 @@ export class Engine {
         }
         if (anchor) {
           const ap = frame.getPose(anchor.anchorSpace, ref);
-          if (ap) new Matrix4().fromArray(ap.transform.matrix).decompose(this.stage.position, new Quaternion(), new Vector3());
+          if (ap)
+            new Matrix4()
+              .fromArray(ap.transform.matrix)
+              .decompose(this.stage.position, new Quaternion(), new Vector3());
         }
         if (probe) {
-          const est = frame.getLightEstimate?.(probe);
+          const est = (frame as LightFrame).getLightEstimate?.(probe);
           if (est) {
             const d = est.primaryLightDirection;
             const c = est.primaryLightIntensity;
@@ -405,82 +443,122 @@ export class Engine {
     this.scene.add(room.group);
     this.scene.background = this.background.set(0xdfe7e6);
 
-    const base = this.renderer.xr.getReferenceSpace();
-    const user = { x: 0, z: 0, yaw: 0, armed: true };
+    // Locomotion moves the room, not the reference space (ADR 0005): the user stays at the
+    // local-floor origin and the room is placed so that room point (x, z) with heading `yaw` is
+    // under them. It works the same on every runtime and keeps controller poses untouched.
+    const user = this.vr;
+    Object.assign(user, {
+      x: 0,
+      z: 0,
+      yaw: 0,
+      armed: true,
+      selects: 0,
+      teleports: 0,
+      grabs: 0,
+      items: items.length,
+    });
+    const world = room.group;
+    const up = new Vector3(0, 1, 0);
     const moveUser = () => {
-      if (!base) return;
-      const q = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), -user.yaw);
-      const p = new Vector3(-user.x, 0, -user.z).applyQuaternion(q);
-      const offset = base.getOffsetReferenceSpace(
-        new XRRigidTransform({ x: p.x, y: 0, z: p.z }, { x: q.x, y: q.y, z: q.z, w: q.w }),
-      );
-      this.renderer.xr.setReferenceSpace(offset);
+      world.rotation.set(0, -user.yaw, 0);
+      world.position.copy(new Vector3(-user.x, 0, -user.z).applyAxisAngle(up, -user.yaw));
+      world.updateMatrixWorld(true);
     };
 
+    // Pointers follow each input source by handedness, read from the frame (not three.js's
+    // controller slots, which lose their source when a runtime replaces it: found with IWER).
     const ray = new Raycaster();
     const tmp = new Matrix4();
-    const controllers: { ctl: XRTargetRaySpace; grabbed: Object3D | null; line: Line }[] = [];
-    for (const i of [0, 1]) {
-      const ctl = this.renderer.xr.getController(i);
-      const line = new Line(
-        new BufferGeometry().setFromPoints([new Vector3(0, 0, 0), new Vector3(0, 0, -1)]),
-        new LineBasicMaterial({ color: 0x0b7a75 }),
-      );
-      line.scale.z = 4;
-      ctl.add(line);
-      this.scene.add(ctl);
-      const entry = { ctl, grabbed: null as Object3D | null, line };
-      controllers.push(entry);
-      const aim = () => {
-        tmp.identity().extractRotation(ctl.matrixWorld);
-        ray.ray.origin.setFromMatrixPosition(ctl.matrixWorld);
-        ray.ray.direction.set(0, 0, -1).applyMatrix4(tmp);
-      };
-      ctl.addEventListener('selectstart', () => {
-        aim();
-        const hit = ray.intersectObjects(room.pickable, true)[0];
-        if (hit) {
-          let o: Object3D | null = hit.object;
-          while (o && !room.pickable.includes(o)) o = o.parent;
-          if (o) {
-            entry.grabbed = o;
-            ctl.attach(o);
-          }
-          return;
-        }
-        const o = ray.ray.origin;
-        const d = ray.ray.direction;
-        const target = floorHit([o.x, o.y, o.z], [d.x, d.y, d.z]);
-        if (target) {
-          user.x = target[0];
-          user.z = target[2];
-          moveUser();
-        }
-      });
-      ctl.addEventListener('selectend', () => {
-        const g = entry.grabbed;
-        if (!g) return;
-        entry.grabbed = null;
-        room.group.attach(g);
-        const home = room.homes.get(g);
-        if (home) {
-          g.position.copy(home.position);
-          g.quaternion.copy(home.quaternion);
-        }
-      });
+    interface Pointer {
+      group: Group;
+      grabbed: Object3D | null;
     }
+    const pointers = new Map<XRHandedness, Pointer>();
+    const pointer = (hand: XRHandedness): Pointer => {
+      let p = pointers.get(hand);
+      if (!p) {
+        const group = new Group();
+        group.matrixAutoUpdate = false;
+        const line = new Line(
+          new BufferGeometry().setFromPoints([new Vector3(0, 0, 0), new Vector3(0, 0, -1)]),
+          new LineBasicMaterial({ color: 0x0b7a75 }),
+        );
+        line.scale.z = 4;
+        group.add(line);
+        this.scene.add(group);
+        p = { group, grabbed: null };
+        pointers.set(hand, p);
+      }
+      return p;
+    };
+    const follow = (src: XRInputSource, frame: XRFrame) => {
+      const ref = this.renderer.xr.getReferenceSpace();
+      const pose = ref ? frame.getPose(src.targetRaySpace, ref) : undefined;
+      if (!pose) return null;
+      const p = pointer(src.handedness);
+      p.group.matrix.fromArray(pose.transform.matrix);
+      p.group.matrixWorld.copy(p.group.matrix);
+      return p;
+    };
 
+    const onSelectStart = (ev: XRInputSourceEvent) => {
+      user.selects++;
+      const p = follow(ev.inputSource, ev.frame);
+      if (!p) return;
+      tmp.identity().extractRotation(p.group.matrixWorld);
+      ray.ray.origin.setFromMatrixPosition(p.group.matrixWorld);
+      ray.ray.direction.set(0, 0, -1).applyMatrix4(tmp);
+      const hit = ray.intersectObjects(room.pickable, true)[0];
+      if (hit) {
+        let o: Object3D | null = hit.object;
+        while (o && !room.pickable.includes(o)) o = o.parent;
+        if (o) {
+          p.grabbed = o;
+          user.grabs++;
+          p.group.attach(o);
+        }
+        return;
+      }
+      const o = ray.ray.origin;
+      const d = ray.ray.direction;
+      const hitFloor = floorHit([o.x, o.y, o.z], [d.x, d.y, d.z], 50);
+      if (!hitFloor) return;
+      const local = world.worldToLocal(new Vector3(hitFloor[0], 0, hitFloor[2]));
+      if (Math.hypot(local.x, local.z) > ROOM_RADIUS) return;
+      user.x = local.x;
+      user.z = local.z;
+      user.teleports++;
+      moveUser();
+    };
+    const onSelectEnd = (ev: XRInputSourceEvent) => {
+      const p = pointers.get(ev.inputSource.handedness);
+      const g = p?.grabbed;
+      if (!p || !g) return;
+      p.grabbed = null;
+      world.attach(g);
+      const home = room.homes.get(g);
+      if (home) {
+        g.position.copy(home.position);
+        g.quaternion.copy(home.quaternion);
+      }
+    };
+    session.addEventListener('selectstart', onSelectStart);
+    session.addEventListener('selectend', onSelectEnd);
+
+    // Snap-turn hysteresis per hand: one stick at rest must not re-arm the other (found by IWER).
+    const armed = new Map<XRHandedness, boolean>();
     this.renderer.setAnimationLoop((_t, frame) => {
-      if (frame) {
-        for (const src of session.inputSources) {
-          const axes = src.gamepad?.axes;
-          const x = axes && axes.length >= 4 ? (axes[2] ?? 0) : (axes?.[0] ?? 0);
-          const r = snapTurn(user.armed, x);
-          user.armed = r.armed;
-          if (r.turn) {
-            user.yaw += r.turn;
-            moveUser();
-          }
+      for (const src of session.inputSources) {
+        follow(src, frame);
+        const axes = src.gamepad?.axes;
+        if (!axes) continue;
+        const x = axes.length >= 4 ? (axes[2] ?? 0) : (axes[0] ?? 0);
+        const r = snapTurn(armed.get(src.handedness) ?? true, x);
+        armed.set(src.handedness, r.armed);
+        user.armed = r.armed;
+        if (r.turn) {
+          user.yaw += r.turn;
+          moveUser();
         }
       }
       this.renderer.render(this.scene, this.camera);
@@ -488,7 +566,9 @@ export class Engine {
     });
 
     session.addEventListener('end', () => {
-      for (const c of controllers) this.scene.remove(c.ctl);
+      session.removeEventListener('selectstart', onSelectStart);
+      session.removeEventListener('selectend', onSelectEnd);
+      for (const p of pointers.values()) this.scene.remove(p.group);
       this.scene.remove(room.group);
       this.scene.background = null;
       this.afterSession('vr');
@@ -530,7 +610,10 @@ interface Room {
 /** Neutral room: floor disc, pedestals on a ring, one model per pedestal (fitted, never enlarged). */
 async function buildRoom(items: RoomItem[], current: Loaded | null): Promise<Room> {
   const group = new Group();
-  const floor = new Mesh(new CircleGeometry(5.5, 48).rotateX(-Math.PI / 2), new MeshStandardMaterial({ color: 0xc9d3d1 }));
+  const floor = new Mesh(
+    new CircleGeometry(5.5, 48).rotateX(-Math.PI / 2),
+    new MeshStandardMaterial({ color: 0xc9d3d1 }),
+  );
   group.add(floor);
   const plinth = new CylinderGeometry(PEDESTAL_SIZE / 2, PEDESTAL_SIZE / 2, PEDESTAL_TOP, 24);
   const plinthMat = new MeshStandardMaterial({ color: 0xf4f6f5 });
@@ -538,7 +621,9 @@ async function buildRoom(items: RoomItem[], current: Loaded | null): Promise<Roo
   const pickable: Object3D[] = [];
   const homes = new Map<Object3D, { position: Vector3; quaternion: Quaternion }>();
   const models = await Promise.all(
-    items.map((it, i) => (i === 0 && current && items.length === 1 ? Promise.resolve(current) : loadModel(it.src))),
+    items.map((it, i) =>
+      i === 0 && current && items.length === 1 ? Promise.resolve(current) : loadModel(it.src),
+    ),
   );
   models.forEach((m, i) => {
     const s = slots[i];

@@ -57,6 +57,9 @@
     outline: 3px solid var(--focus);
     outline-offset: 2px;
   }
+  [hidden] {
+    display: none !important;
+  }
   img {
     max-width: 100%;
     height: auto;

@@ -22,9 +22,18 @@ const items =
       ];
 ---
 
-<Showcase locale={locale} title={t(locale, 'privacy.title')} description={items[0] ?? ''} path="privacy/">
+<Showcase
+  locale={locale}
+  title={t(locale, 'privacy.title')}
+  description={items[0] ?? ''}
+  path="privacy/"
+>
   <div class="prose">
     <h1>{t(locale, 'privacy.title')}</h1>
-    <ul>{items.map((i) => <li>{i}</li>)}</ul>
+    <ul>
+      {items.map((i) => (
+        <li>{i}</li>
+      ))}
+    </ul>
   </div>
 </Showcase>

@@ -34,10 +34,19 @@ export const xrAsset = z.object({
     textures: z.number().int().min(0).max(BUDGET.textures),
     materials: z.number().int().min(1).max(BUDGET.materials),
   }),
-  real_size_m: z.object({ x: z.number().positive(), y: z.number().positive(), z: z.number().positive() }),
+  real_size_m: z.object({
+    x: z.number().positive(),
+    y: z.number().positive(),
+    z: z.number().positive(),
+  }),
   license: z.string().min(1),
-  pack_url: z.string().url(),
-  source: z.object({ file: z.string(), repo: z.string().url(), tag: z.string(), sha256: z.string().length(64) }),
+  pack_url: z.url(),
+  source: z.object({
+    file: z.string(),
+    repo: z.url(),
+    tag: z.string(),
+    sha256: z.string().length(64),
+  }),
 });
 
 export type XRAsset = z.infer<typeof xrAsset>;

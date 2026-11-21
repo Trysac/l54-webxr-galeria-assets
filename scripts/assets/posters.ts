@@ -22,13 +22,22 @@ const BG = { r: 232, g: 240, b: 238, alpha: 1 }; // surface-2 (light)
 async function main() {
   mkdirSync(OUT, { recursive: true });
   mkdirSync(OG, { recursive: true });
-  const server = spawn(process.execPath, [join(root, 'scripts', 'serve.ts'), join(root, 'dist'), String(PORT)], {
-    stdio: 'ignore',
-  });
+  const server = spawn(
+    process.execPath,
+    [join(root, 'scripts', 'serve.ts'), join(root, 'dist'), String(PORT)],
+    {
+      stdio: 'ignore',
+    },
+  );
   try {
     await new Promise((r) => setTimeout(r, 800));
-    const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
-    const page = await browser.newPage({ viewport: { width: 1280, height: 1400 }, deviceScaleFactor: 1 });
+    const browser = await chromium.launch({
+      args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+    });
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 1400 },
+      deviceScaleFactor: 1,
+    });
     await page.emulateMedia({ reducedMotion: 'reduce', colorScheme: 'light' });
     const posters: Buffer[] = [];
     for (const s of SOURCES) {
@@ -39,7 +48,9 @@ async function main() {
         v.style.width = '800px';
         v.style.maxWidth = 'none';
         await customElements.whenDefined('xr-asset-viewer');
-        const ready = new Promise((r) => v.addEventListener('xr-ready', r, { once: true }));
+        const ready = new Promise((r) => {
+          v.addEventListener('xr-ready', r, { once: true });
+        });
         await v.open3D();
         await ready;
         // Two frames at the final size before reading the canvas back.
@@ -50,11 +61,19 @@ async function main() {
         return canvas.toDataURL('image/png');
       });
       const buf = Buffer.from(png.split(',')[1] ?? '', 'base64');
-      const img = sharp(buf).resize(800, 800, { fit: 'contain', background: { r: 0, g: 0, b: 0, alpha: 0 } });
-      writeFileSync(join(OUT, `${s.id}.avif`), await img.clone().avif({ quality: 60, effort: 6 }).toBuffer());
+      const img = sharp(buf).resize(800, 800, {
+        fit: 'contain',
+        background: { r: 0, g: 0, b: 0, alpha: 0 },
+      });
+      writeFileSync(
+        join(OUT, `${s.id}.avif`),
+        await img.clone().avif({ quality: 60, effort: 6 }).toBuffer(),
+      );
       const poster = await img.clone().png().toBuffer();
       posters.push(poster);
-      const card = await sharp({ create: { width: 1200, height: 630, channels: 4, background: BG } })
+      const card = await sharp({
+        create: { width: 1200, height: 630, channels: 4, background: BG },
+      })
         .composite([{ input: await sharp(poster).resize(600, 600).toBuffer(), left: 300, top: 15 }])
         .png()
         .toBuffer();
@@ -62,9 +81,17 @@ async function main() {
       console.log(`poster ${s.id}`);
     }
     // Site card: six posters in a row of 200 px tiles over two lines.
-    const tiles = await Promise.all(posters.slice(0, 12).map((p) => sharp(p).resize(200, 200).toBuffer()));
+    const tiles = await Promise.all(
+      posters.slice(0, 12).map((p) => sharp(p).resize(200, 200).toBuffer()),
+    );
     const site = await sharp({ create: { width: 1200, height: 630, channels: 4, background: BG } })
-      .composite(tiles.map((t, i) => ({ input: t, left: (i % 6) * 200, top: 100 + Math.floor(i / 6) * 230 })))
+      .composite(
+        tiles.map((t, i) => ({
+          input: t,
+          left: (i % 6) * 200,
+          top: 100 + Math.floor(i / 6) * 230,
+        })),
+      )
       .png()
       .toBuffer();
     writeFileSync(join(OG, 'site.png'), site);

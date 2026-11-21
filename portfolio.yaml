@@ -1,0 +1,62 @@
+# Manifest for the Portfolio Hub (doc 06). Figures from evidence/metrics.json and assets/report.json.
+schemaVersion: 1
+id: l54-webxr-galeria-assets
+title: XR Showroom — low-poly assets in AR and VR from a link
+tagline: Place low-poly assets in your room or walk among them, no app
+type: application
+domains: [webxr, 3d-graphics, frontend, accessibility]
+status: production-ready
+featured: false
+period: { start: '2026-11', end: '2026-11' }
+role: Architect and sole engineer
+stack: [three.js, webxr, lit, astro, typescript, gltf-transform, openusd, playwright, iwer]
+links:
+  demo: null # set after the first deploy (docs/handoff/miguel-checklist.md)
+  video: null # stays null until program phase F7 produces the clip
+  caseStudy: hub
+problem: >-
+  Showing 3D assets to buyers usually means an app download or a heavy viewer. Assumption: a
+  link that opens the right mode per device (AR, VR, Quick Look or 3D) converts better.
+outcomes:
+  - 12 CC0 assets viewable in 3D, WebXR AR, AR Quick Look and a WebXR VR room from one link.
+  - The asset pipeline cuts the glTF files by 65 % with 0 validator errors and USDZ for iOS.
+  - AR placement, VR teleport, snap turn and grab are tested automatically with IWER.
+  - Lighthouse mobile 99–100 in all four categories; three.js loads only when the viewer opens.
+evidence:
+  - { kind: eval, source: evidence/metrics.json, date: '2026-11-21' }
+  - { kind: other, source: assets/report.json, date: '2026-11-21' }
+highlights: [webxr, gltf-pipeline, web-component, xr-testing]
+visibility: private
+draft: true
+commercial:
+  name: XR Showroom
+  nameValidated: false
+  elevatorPitch: >-
+    Shops and asset sellers can let visitors put a product on their own floor from a link. The
+    viewer picks AR, VR, Quick Look or 3D per device and never shows a button that fails.
+  proofs:
+    - AR and VR sessions pass automated tests on an emulated Quest 3 (tests/e2e/xr.spec.ts)
+    - Every glb passes the Khronos validator; every USDZ passes the USD validators (make ci)
+  audience: Recruiters for graphics, XR and creative frontend roles; asset buyers; online shops
+  differentiator: Own asset pipeline with budgets and automated XR session tests, not a demo scene
+  hook: What if your customers could place your product on their floor from a link?
+  keywords: [webxr, augmented-reality, three-js, gltf, web-component]
+mesh:
+  provides:
+    - { kind: file, name: xr-asset.v1, schema: apps/site/src/lib/schema.ts }
+  consumes:
+    - { kind: file, name: asset-manifest.v1, from: l35-blender-assets-as-code }
+  keys: [asset_id]
+  resources: []
+  tech: auto
+  related:
+    - {
+        project: l35-blender-assets-as-code,
+        type: complements,
+        note: The 12 assets come from the Low-Poly Sampler v1.0.0,
+      }
+    - {
+        project: l55-tienda-estatica-latam,
+        type: extends,
+        note: The component powers its View in your space button,
+      }

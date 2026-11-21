@@ -19,8 +19,14 @@ import { t } from '../i18n/index.ts';
       <h1>{t('en', 'notfound.title')}</h1>
       <p lang="es">{t('es', 'notfound.title')}</p>
       <ul>
-        <li><a href="/en/">{t('en', 'notfound.back')}</a></li>
-        <li><a href="/es/" lang="es">{t('es', 'notfound.back')}</a></li>
+        <li>
+          <a href="/en/">{t('en', 'notfound.back')}</a>
+        </li>
+        <li>
+          <a href="/es/" lang="es">
+            {t('es', 'notfound.back')}
+          </a>
+        </li>
       </ul>
     </main>
   </body>

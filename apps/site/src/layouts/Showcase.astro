@@ -16,7 +16,15 @@ interface Props {
   /** Open Graph image path (defaults to the site card). */
   image?: string;
 }
-const { locale, title, description, path, jsonLd = [], current, image = '/og/site.png' } = Astro.props;
+const {
+  locale,
+  title,
+  description,
+  path,
+  jsonLd = [],
+  current,
+  image = '/og/site.png',
+} = Astro.props;
 const other: Locale = locale === 'es' ? 'en' : 'es';
 const href = (l: Locale, p = '') => `/${l}/${p}`;
 const abs = (p: string) => new URL(p, Astro.site).toString();
@@ -62,22 +70,24 @@ const nav: { id: NonNullable<Props['current']>; path: string; label: string }[] 
     <script is:inline set:html={THEME_INIT} />
   </head>
   <body>
-    <a class="skip" href="#main">{t(locale, 'skip')}</a>
+    <a class="skip" href="#main">
+      {t(locale, 'skip')}
+    </a>
     <p class="band">{t(locale, 'demo.band')}</p>
     <header class="site-header">
       <div class="container bar">
-        <a class="brand" href={href(locale)}>{t(locale, 'site.name')}</a>
+        <a class="brand" href={href(locale)}>
+          {t(locale, 'site.name')}
+        </a>
         <nav aria-label={t(locale, 'nav.main')}>
           <ul class="nav">
-            {
-              nav.map((n) => (
-                <li>
-                  <a href={href(locale, n.path)} aria-current={current === n.id ? 'page' : undefined}>
-                    {n.label}
-                  </a>
-                </li>
-              ))
-            }
+            {nav.map((n) => (
+              <li>
+                <a href={href(locale, n.path)} aria-current={current === n.id ? 'page' : undefined}>
+                  {n.label}
+                </a>
+              </li>
+            ))}
           </ul>
         </nav>
         <div class="tools">
@@ -92,7 +102,13 @@ const nav: { id: NonNullable<Props['current']>; path: string; label: string }[] 
               <path fill="currentColor" d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9Z"></path>
             </svg>
           </button>
-          <a class="icon-btn" href={href(other, path)} hreflang={other} lang={other} data-lang-switch={other}>
+          <a
+            class="icon-btn"
+            href={href(other, path)}
+            hreflang={other}
+            lang={other}
+            data-lang-switch={other}
+          >
             {other.toUpperCase()}
             <span class="visually-hidden"> — {t(locale, 'nav.lang')}</span>
           </a>
@@ -109,7 +125,9 @@ const nav: { id: NonNullable<Props['current']>; path: string; label: string }[] 
         <p class="muted">{t(locale, 'site.tagline')}</p>
         <p class="muted">{t(locale, 'footer.made')}</p>
         <p class="links">
-          <a href={REPO_URL} rel="noopener noreferrer">{t(locale, 'footer.repo')}</a>
+          <a href={REPO_URL} rel="noopener noreferrer">
+            {t(locale, 'footer.repo')}
+          </a>
           <a href={href(locale, 'licenses/')}>{t(locale, 'footer.licenses')}</a>
           <a href={href(locale, 'privacy/')}>{t(locale, 'footer.privacy')}</a>
           <a href={href(locale, 'accessibility/')}>{t(locale, 'footer.a11y')}</a>

@@ -1,83 +1,67 @@
 /**
- * Local validation runner (portfolio protocol §3.4; reused from L55, ADR 0005). `make <target>` and
+ * Local validation runner (portfolio protocol §3.4; reused from L51/L55). `make <target>` and
  * `pnpm <target>` both end here, so the devlog line is written the same way on every machine.
  *
- *   node scripts/task.ts ci     format, lint, tokens, types, unit tests + coverage, contracts, build,
- *                               dist checks (CSP, HTML, budgets, links), integrity, README figures,
- *                               manifest, dead code, secrets, dependency audit, fast evals
- *   node scripts/task.ts e2e    Playwright + axe on every route, keyboard and form flows
- *   node scripts/task.ts eval   re-audits everything, checks the improvement gate, writes evidence/
- *   node scripts/task.ts load   re-audits the after sites (3 Lighthouse runs, median) into
- *                               .cache/audits-load/ (committed audits untouched)
+ *   node scripts/task.ts ci     format, lint, tokens, types, unit tests + coverage, asset pipeline
+ *                               up to date (Khronos validator), USDZ validators, build, dist checks
+ *                               (CSP, HTML, budgets, links), manifest, dead code, secrets, audit
+ *   node scripts/task.ts e2e    Playwright + axe + IWER XR sessions (E2E_ENGINES=all: 3 engines)
+ *   node scripts/task.ts eval   first frame on slow 4G, Lighthouse, pipeline → evidence/
+ *   node scripts/task.ts load   Lighthouse only (3 mobile runs per route, median)
  *
  * Each run appends one line to devlog/ci.jsonl and stops at the first failing step.
  */
 import { spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 type Target = 'ci' | 'e2e' | 'eval' | 'load';
 interface Step {
   name: string;
   cmd: string;
   optional?: boolean;
-  /** Skip (and say so) while this file does not exist yet: lets early blocks validate what exists. */
-  requires?: string;
 }
 
 const target = process.argv[2] as Target | undefined;
-const skipSecurity = process.env.CI_SKIP_NETWORK === '1';
+const skipNetwork = process.env.CI_SKIP_NETWORK === '1';
+// Project-local Python tools (usd-core, pyyaml, jsonschema); native separators for cmd.exe.
+const py = existsSync(join('.tools', 'venv', 'Scripts', 'python.exe'))
+  ? join('.tools', 'venv', 'Scripts', 'python.exe')
+  : join('.tools', 'venv', 'bin', 'python');
 
 const steps: Record<Target, Step[]> = {
   ci: [
     { name: 'format', cmd: 'prettier --check .' },
     { name: 'lint', cmd: 'eslint . --max-warnings 0' },
     { name: 'tokens', cmd: 'node packages/tokens/build.ts --check' },
-    {
-      name: 'types',
-      cmd: 'tsc -p tsconfig.scripts.json',
-    },
+    { name: 'types', cmd: 'tsc -p tsconfig.scripts.json' },
     {
       name: 'types-site',
       cmd: 'astro sync --root apps/site && astro check --root apps/site --minimumSeverity warning',
-      requires: 'apps/site/astro.config.ts',
     },
     {
       name: 'unit',
       cmd: 'vitest run --coverage --reporter=default --reporter=json --outputFile.json=.cache/vitest.json',
     },
-    {
-      name: 'contracts',
-      cmd: 'node scripts/export-schemas.ts --check',
-    },
-    { name: 'build', cmd: 'node scripts/build-all.ts', requires: 'scripts/build-all.ts' },
-    { name: 'dist', cmd: 'node scripts/check-dist.ts', requires: 'scripts/build-all.ts' },
-    {
-      name: 'integrity',
-      cmd: 'vitest run tests/unit/site.test.ts tests/unit/defects.test.ts',
-      requires: 'scripts/build-all.ts',
-    },
-    {
-      name: 'figures',
-      cmd: 'node scripts/readme-figures.ts --check',
-      requires: 'scripts/readme-figures.ts',
-    },
-    { name: 'manifest', cmd: 'python -I scripts/validate-manifest.py', requires: 'portfolio.yaml' },
-    { name: 'deadcode', cmd: 'knip --no-progress', requires: 'apps/site/astro.config.ts' },
+    { name: 'assets', cmd: 'node scripts/assets/build.ts --check' },
+    { name: 'usdz', cmd: `${py} -I scripts/assets/check_usdz.py apps/site/public/assets` },
+    { name: 'build', cmd: 'node scripts/build-all.ts' },
+    { name: 'dist', cmd: 'node scripts/check-dist.ts' },
+    { name: 'manifest', cmd: `${py} -I scripts/validate-manifest.py` },
+    { name: 'deadcode', cmd: 'knip --no-progress' },
     { name: 'secrets', cmd: 'gitleaks git --no-banner --redact .' },
-    ...(skipSecurity ? [] : [{ name: 'audit', cmd: 'pnpm audit --audit-level high' }]),
-    { name: 'eval-fast', cmd: 'node scripts/eval.ts --fast', requires: 'scripts/eval.ts' },
+    ...(skipNetwork ? [] : [{ name: 'audit', cmd: 'pnpm audit --audit-level high' }]),
+    { name: 'eval-fast', cmd: 'node scripts/eval.ts --fast' },
   ],
   e2e: [
     { name: 'build', cmd: 'node scripts/build-all.ts --if-missing' },
+    { name: 'iwer', cmd: 'node tests/e2e/iwer/build.ts' },
     { name: 'e2e', cmd: 'playwright test --workers=1 --reporter=list,json' },
   ],
   eval: [{ name: 'eval', cmd: 'node scripts/eval.ts' }],
   load: [
     { name: 'build', cmd: 'node scripts/build-all.ts --if-missing' },
-    {
-      name: 'lighthouse',
-      cmd: 'node scripts/audit-all.ts --only after --no-shots --out .cache/audits-load',
-    },
+    { name: 'lighthouse', cmd: 'node scripts/lighthouse.ts' },
   ],
 };
 
@@ -107,9 +91,8 @@ function testCounts(): { total: number | null; failed: number | null } {
   if (!file || !existsSync(file)) return { total: null, failed: null };
   try {
     const j = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
-    if (typeof j.numTotalTests === 'number') {
+    if (typeof j.numTotalTests === 'number')
       return { total: j.numTotalTests, failed: Number(j.numFailedTests ?? 0) };
-    }
     const stats = j.stats as { expected?: number; unexpected?: number; flaky?: number } | undefined;
     if (stats) {
       const failed = stats.unexpected ?? 0;
@@ -125,19 +108,11 @@ function testCounts(): { total: number | null; failed: number | null } {
 mkdirSync('.cache', { recursive: true });
 const started = Date.now();
 let failedStep: string | null = null;
-const skipped: string[] = [];
 for (const step of steps[target]) {
-  if (step.requires && !existsSync(step.requires)) {
-    console.log(`
-- ${target}:${step.name} skipped: ${step.requires} not implemented yet`);
-    skipped.push(step.name);
-    continue;
-  }
   const t0 = Date.now();
   console.log(`\n▶ ${target}:${step.name}  ${step.cmd}`);
   const env = { ...process.env };
   if (step.name === 'e2e') env.PLAYWRIGHT_JSON_OUTPUT_NAME = '.cache/playwright.json';
-  if (step.name === 'integrity') env.INTEGRITY_REQUIRED = '1';
   const r = spawnSync(step.cmd, { shell: true, stdio: 'inherit', env });
   const secs = ((Date.now() - t0) / 1000).toFixed(1);
   if (r.status !== 0) {
@@ -165,8 +140,7 @@ const line = {
   failed_step: failedStep,
   tests_total: counts.total,
   tests_failed: counts.failed,
-  ...(skipped.length ? { skipped_steps: skipped } : {}),
 };
 if (process.env.DEVLOG_SKIP !== '1') appendFileSync('devlog/ci.jsonl', JSON.stringify(line) + '\n');
-console.log(`\n${failedStep ? '✗' : '✓'} ${target} ${line.conclusion} in ${minutes} min`);
+console.log(`\n${failedStep ? '✗' : '✓'} ${target} ${line.conclusion} in ${String(minutes)} min`);
 process.exit(failedStep ? 1 : 0);

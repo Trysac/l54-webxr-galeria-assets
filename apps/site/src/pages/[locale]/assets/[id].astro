@@ -8,7 +8,9 @@ import type { XRAsset } from '../../../lib/schema.ts';
 
 export function getStaticPaths() {
   const assets = loadAssets();
-  return LOCALES.flatMap((locale) => assets.map((asset) => ({ params: { locale, id: asset.id }, props: { asset } })));
+  return LOCALES.flatMap((locale) =>
+    assets.map((asset) => ({ params: { locale, id: asset.id }, props: { asset } })),
+  );
 }
 interface Props {
   asset: XRAsset;
@@ -36,13 +38,23 @@ const saved = 100 * (1 - asset.stats.bytes / asset.stats.bytes_source);
       license: 'https://creativecommons.org/publicdomain/zero/1.0/',
       image: abs(`/${asset.files.poster}`),
       encoding: [
-        { '@type': 'MediaObject', contentUrl: abs(`/${asset.files.glb}`), encodingFormat: 'model/gltf-binary' },
-        { '@type': 'MediaObject', contentUrl: abs(`/${asset.files.usdz}`), encodingFormat: 'model/vnd.usdz+zip' },
+        {
+          '@type': 'MediaObject',
+          contentUrl: abs(`/${asset.files.glb}`),
+          encodingFormat: 'model/gltf-binary',
+        },
+        {
+          '@type': 'MediaObject',
+          contentUrl: abs(`/${asset.files.usdz}`),
+          encodingFormat: 'model/vnd.usdz+zip',
+        },
       ],
     },
   ]}
 >
-  <p><a href={`/${locale}/`}>← {t(locale, 'asset.back')}</a></p>
+  <p>
+    <a href={`/${locale}/`}>← {t(locale, 'asset.back')}</a>
+  </p>
   <div class="detail">
     <div>
       <h1>{asset.name[locale]}</h1>
@@ -57,7 +69,9 @@ const saved = 100 * (1 - asset.stats.bytes / asset.stats.bytes_source);
         <dt>{t(locale, 'asset.triangles')}</dt>
         <dd>{int(asset.stats.triangles, locale)}</dd>
         <dt>{t(locale, 'asset.bytes')}</dt>
-        <dd>{kb(asset.stats.bytes, locale)} KB (−{pct(saved, locale)})</dd>
+        <dd>
+          {kb(asset.stats.bytes, locale)} KB (−{pct(saved, locale)})
+        </dd>
         <dt>{t(locale, 'asset.before')}</dt>
         <dd>{kb(asset.stats.bytes_source, locale)} KB</dd>
         <dt>{t(locale, 'asset.textures')}</dt>
@@ -68,14 +82,26 @@ const saved = 100 * (1 - asset.stats.bytes / asset.stats.bytes_source);
         <dd>{dims(asset.real_size_m, locale)}</dd>
         <dt>{t(locale, 'asset.license')}</dt>
         <dd>
-          <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener noreferrer">{asset.license}</a>
+          <a href="https://creativecommons.org/publicdomain/zero/1.0/" rel="noopener noreferrer">
+            {asset.license}
+          </a>
         </dd>
       </dl>
       <h2>{t(locale, 'asset.downloads')}</h2>
       <ul>
-        <li><a href={`/${asset.files.glb}`} download>{t(locale, 'asset.glb')}</a></li>
-        <li><a href={`/${asset.files.usdz}`} download>{t(locale, 'asset.usdz')}</a></li>
-        <li>{t(locale, 'asset.pack', { tag: asset.source.tag })} ({asset.source.file})</li>
+        <li>
+          <a href={`/${asset.files.glb}`} download>
+            {t(locale, 'asset.glb')}
+          </a>
+        </li>
+        <li>
+          <a href={`/${asset.files.usdz}`} download>
+            {t(locale, 'asset.usdz')}
+          </a>
+        </li>
+        <li>
+          {t(locale, 'asset.pack', { tag: asset.source.tag })} ({asset.source.file})
+        </li>
       </ul>
     </div>
   </div>

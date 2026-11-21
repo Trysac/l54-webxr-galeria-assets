@@ -42,14 +42,12 @@ const countTemplate = t(locale, 'home.count', { n: '{n}' });
         <a href={href('component/')}>{t(locale, 'nav.component')}</a>
       </p>
     </div>
-    {
-      featured && (
-        <div>
-          <h2 class="visually-hidden">{t(locale, 'home.featured')}</h2>
-          <Viewer asset={featured} locale={locale} eager />
-        </div>
-      )
-    }
+    {featured && (
+      <div>
+        <h2 class="visually-hidden">{t(locale, 'home.featured')}</h2>
+        <Viewer asset={featured} locale={locale} eager />
+      </div>
+    )}
   </section>
 
   <h2 id="all">{t(locale, 'home.all', { n: assets.length })}</h2>
@@ -57,29 +55,34 @@ const countTemplate = t(locale, 'home.count', { n: '{n}' });
     <button type="button" class="chip" data-kit-filter="all" aria-pressed="true">
       {t(locale, 'home.filterAll')}
     </button>
-    {
-      kits.map((k) => (
-        <button type="button" class="chip" data-kit-filter={k} aria-pressed="false">
-          {t(locale, `kit.${k}`)}
-        </button>
-      ))
-    }
+    {kits.map((k) => (
+      <button type="button" class="chip" data-kit-filter={k} aria-pressed="false">
+        {t(locale, `kit.${k}`)}
+      </button>
+    ))}
   </div>
-  <p class="muted" role="status" data-count={countTemplate}>{t(locale, 'home.count', { n: assets.length })}</p>
+  <p class="muted" role="status" data-count={countTemplate}>
+    {t(locale, 'home.count', { n: assets.length })}
+  </p>
   <ul class="grid" aria-labelledby="all">
-    {
-      assets.map((a) => (
-        <li class="card" data-kit={a.kit}>
-          <img src={`/${a.files.poster}`} alt="" width="800" height="800" loading="lazy" decoding="async" />
-          <a href={href(`assets/${a.id}/`)}>{a.name[locale]}</a>
-          <span class="tag">{t(locale, `kit.${a.kit}`)}</span>
-          <p class="meta">
-            {t(locale, 'card.tris', { n: int(a.stats.triangles, locale) })} ·{' '}
-            {t(locale, 'card.size', { kb: kb(a.stats.bytes, locale) })}
-          </p>
-        </li>
-      ))
-    }
+    {assets.map((a) => (
+      <li class="card" data-kit={a.kit}>
+        <img
+          src={`/${a.files.poster}`}
+          alt=""
+          width="800"
+          height="800"
+          loading="lazy"
+          decoding="async"
+        />
+        <a href={href(`assets/${a.id}/`)}>{a.name[locale]}</a>
+        <span class="tag">{t(locale, `kit.${a.kit}`)}</span>
+        <p class="meta">
+          {t(locale, 'card.tris', { n: int(a.stats.triangles, locale) })} ·{' '}
+          {t(locale, 'card.size', { kb: kb(a.stats.bytes, locale) })}
+        </p>
+      </li>
+    ))}
   </ul>
 </Showcase>
 <script>

@@ -7,7 +7,12 @@
  * ({position}), xr-photo ({blob}), xr-error ({message}).
  */
 import { html, LitElement, nothing, type PropertyValues } from 'lit';
-import { browserEnv, detectCapabilities, type Capabilities, type CapabilityEnv } from './capabilities.ts';
+import {
+  browserEnv,
+  detectCapabilities,
+  type Capabilities,
+  type CapabilityEnv,
+} from './capabilities.ts';
 import type { Engine, EngineEvent } from './engine.ts';
 import { pickLang, tr, type Key, type Lang } from './i18n.ts';
 import { formatSize, parseLimits, parseRealSize } from './measure.ts';
@@ -71,12 +76,12 @@ export class XRAssetViewer extends LitElement {
     this.scale = 1;
   }
 
-  protected get lang(): Lang {
+  protected get uiLang(): Lang {
     return pickLang(this.closest('[lang]')?.getAttribute('lang') ?? document.documentElement.lang);
   }
 
   protected t(key: Key, vars?: Record<string, string>) {
-    return tr(this.lang, key, vars);
+    return tr(this.uiLang, key, vars);
   }
 
   override connectedCallback(): void {
@@ -199,7 +204,13 @@ export class XRAssetViewer extends LitElement {
 
   /** Diagnostic snapshot for tests and hosts (no side effects). */
   inspect() {
-    return { state: this.view, scale: this.scale, orbit: this.engine?.orbitState ?? null, caps: this.caps };
+    return {
+      state: this.view,
+      scale: this.scale,
+      orbit: this.engine?.orbitState ?? null,
+      vr: this.engine ? { ...this.engine.vr } : null,
+      caps: this.caps,
+    };
   }
 
   /** DOM overlay for AR, in the light DOM (dom-overlay needs a document element). Built with the
@@ -269,24 +280,39 @@ export class XRAssetViewer extends LitElement {
     if (!c) return nothing;
     const loaded = this.view === '3d';
     return html`
-      ${c.webgl && !loaded
-        ? html`<button type="button" class="primary" data-mode="3d" @click=${() => void this.open3D()}>
-            ${this.t('view3d')}
-          </button>`
-        : nothing}
-      ${c.ar
-        ? html`<button type="button" data-mode="ar" @click=${() => void this.enterAR()}>
-            ${this.arLabel || this.t('ar')}
-          </button>`
-        : nothing}
-      ${c.quickLook && this.usdz
-        ? html`<a class="ql" rel="ar" data-mode="quick-look" href=${this.usdz}
-            ><img src=${this.poster} alt="" />${this.arLabel || this.t('quickLook')}</a
-          >`
-        : nothing}
-      ${c.vr && this.vr
-        ? html`<button type="button" data-mode="vr" @click=${() => void this.enterVR()}>${this.t('vr')}</button>`
-        : nothing}
+      ${
+        c.webgl && !loaded
+          ? html`<button
+              type="button"
+              class="primary"
+              data-mode="3d"
+              @click=${() => void this.open3D()}
+            >
+              ${this.t('view3d')}
+            </button>`
+          : nothing
+      }
+      ${
+        c.ar
+          ? html`<button type="button" data-mode="ar" @click=${() => void this.enterAR()}>
+              ${this.arLabel || this.t('ar')}
+            </button>`
+          : nothing
+      }
+      ${
+        c.quickLook && this.usdz
+          ? html`<a class="ql" rel="ar" data-mode="quick-look" href=${this.usdz}
+              ><img src=${this.poster} alt="" />${this.arLabel || this.t('quickLook')}</a
+            >`
+          : nothing
+      }
+      ${
+        c.vr && this.vr
+          ? html`<button type="button" data-mode="vr" @click=${() => void this.enterVR()}>
+              ${this.t('vr')}
+            </button>`
+          : nothing
+      }
     `;
   }
 
@@ -315,11 +341,16 @@ export class XRAssetViewer extends LitElement {
         </div>
         <div class="bar" role="group" aria-label=${this.t('modes')}>${this.renderButtons()}</div>
         ${this.renderHelp()}
-        ${size
-          ? html`<p class="size">${this.t('size')}: ${formatSize(size, this.scale, this.lang)}${this.scale !== 1
-                ? html` · ${this.t('scale')} ${this.scale.toFixed(2)}×`
-                : nothing}</p>`
-          : nothing}
+        ${
+          size
+            ? html`<p class="size">
+                ${this.t('size')}:
+                ${formatSize(size, this.scale, this.uiLang)}${
+                  this.scale !== 1 ? html` · ${this.t('scale')} ${this.scale.toFixed(2)}×` : nothing
+                }
+              </p>`
+            : nothing
+        }
       </figure>
     `;
   }

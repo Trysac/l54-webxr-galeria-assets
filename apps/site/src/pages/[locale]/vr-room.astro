@@ -21,29 +21,25 @@ const first = assets[0];
 >
   <h1>{t(locale, 'room.title')}</h1>
   <p class="lead">{t(locale, 'room.lead', { n: assets.length })}</p>
-  {
-    first && (
-      <xr-showroom
-        lang={locale}
-        catalog="/assets/room.json"
-        src={`/${first.files.glb}`}
-        poster={`/${first.files.poster}`}
-        alt={first.alt[locale]}
-        real-size={realSizeAttr(first.real_size_m)}
-      >
-        <img src={`/${first.files.poster}`} alt={first.alt[locale]} width="800" height="800" />
-      </xr-showroom>
-    )
-  }
+  {first && (
+    <xr-showroom
+      lang={locale}
+      catalog="/assets/room.json"
+      src={`/${first.files.glb}`}
+      poster={`/${first.files.poster}`}
+      alt={first.alt[locale]}
+      real-size={realSizeAttr(first.real_size_m)}
+    >
+      <img src={`/${first.files.poster}`} alt={first.alt[locale]} width="800" height="800" />
+    </xr-showroom>
+  )}
   <h2>{t(locale, 'room.list')}</h2>
   <ul>
-    {
-      assets.map((a) => (
-        <li>
-          <a href={`/${locale}/assets/${a.id}/`}>{a.name[locale]}</a>
-        </li>
-      ))
-    }
+    {assets.map((a) => (
+      <li>
+        <a href={`/${locale}/assets/${a.id}/`}>{a.name[locale]}</a>
+      </li>
+    ))}
   </ul>
 </Showcase>
 <script>

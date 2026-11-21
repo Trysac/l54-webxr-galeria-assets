@@ -7,14 +7,22 @@ export default defineConfig({
     maxWorkers: 2,
     coverage: {
       provider: 'v8',
-      // Pure code only; Astro-bound helpers (site, paths, search-index, evidence) are covered by build + e2e.
+      // Pure logic only (common sheet §6: ≥ 90 %). The three.js engine and the Lit element are
+      // covered by the e2e and IWER suites, the pipeline drivers by `assets:check` in make ci.
       include: [
-        'packages/audit/score.ts',
-        'packages/audit/schema.ts',
+        'packages/xr-asset-viewer/src/capabilities.ts',
+        'packages/xr-asset-viewer/src/measure.ts',
+        'packages/xr-asset-viewer/src/orbit.ts',
+        'packages/xr-asset-viewer/src/room.ts',
+        'packages/xr-asset-viewer/src/i18n.ts',
+        'packages/tokens/src/contrast.ts',
+        'scripts/assets/zip.ts',
+        'scripts/assets/usdz.ts',
         'apps/site/src/lib/**/*.ts',
-        'packages/tokens/src/**/*.ts',
+        'apps/site/src/i18n/**/*.ts',
       ],
-      reporter: ['text-summary', 'json-summary'],
+      exclude: ['**/*.test.ts'],
+      reporter: ['text', 'text-summary', 'json-summary'],
       reportsDirectory: 'coverage',
       thresholds: { lines: 90, functions: 90, branches: 85, statements: 90 },
     },

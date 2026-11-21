@@ -2,7 +2,15 @@ import type { APIRoute } from 'astro';
 import { loadAssets } from '../lib/assets.ts';
 import { LOCALES } from '../i18n/index.ts';
 
-export const PAGES = ['', 'vr-room/', 'component/', 'about/', 'licenses/', 'privacy/', 'accessibility/'];
+export const PAGES = [
+  '',
+  'vr-room/',
+  'component/',
+  'about/',
+  'licenses/',
+  'privacy/',
+  'accessibility/',
+];
 
 export const GET: APIRoute = ({ site }) => {
   const paths = [...PAGES, ...loadAssets().map((a) => `assets/${a.id}/`)];

@@ -42,3 +42,6 @@ apps/site/public/og.png
 .cache/
 .tools/
 apps/after-cafe/images/
+
+# Component npm build output
+packages/xr-asset-viewer/dist/

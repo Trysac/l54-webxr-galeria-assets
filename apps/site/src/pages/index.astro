@@ -22,10 +22,20 @@ const abs = (p: string) => new URL(p, Astro.site).toString();
   <body>
     <main id="main" class="container">
       <h1>XR Showroom</h1>
-      <p>{t('en', 'lang.choose')} · {t('es', 'lang.choose')}</p>
+      <p>
+        {t('en', 'lang.choose')} · {t('es', 'lang.choose')}
+      </p>
       <ul>
-        <li><a href="/en/" hreflang="en" lang="en">English</a></li>
-        <li><a href="/es/" hreflang="es" lang="es">Español</a></li>
+        <li>
+          <a href="/en/" hreflang="en" lang="en">
+            English
+          </a>
+        </li>
+        <li>
+          <a href="/es/" hreflang="es" lang="es">
+            Español
+          </a>
+        </li>
       </ul>
     </main>
     <script>
