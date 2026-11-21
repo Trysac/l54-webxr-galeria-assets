@@ -373,3 +373,41 @@
     padding-block: var(--space-2);
   }
 }
+
+/* UX audit 2026-11-21: every standalone link is at least 44 px tall (WCAG 2.5.5 / 2.5.8). */
+@layer components {
+  .skip,
+  .brand,
+  .nav a,
+  .inline-links a,
+  .site-footer .links a,
+  .link-list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .link-list {
+    padding-left: var(--space-6);
+  }
+  /* Narrow screens: brand and tools share the first row, the nav takes the second. */
+  @media (max-width: 639px) {
+    .bar {
+      gap: var(--space-1) var(--space-3);
+    }
+    .bar nav {
+      order: 3;
+      flex-basis: 100%;
+    }
+    .bar nav {
+      overflow-x: auto;
+    }
+    .nav {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      gap: 0 var(--space-2);
+      font-size: var(--size-text-sm);
+      white-space: nowrap;
+    }
+  }
+}

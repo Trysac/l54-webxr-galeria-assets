@@ -97,7 +97,7 @@ const events: [string, string][] = [
     <h1>{t(locale, 'component.title')}</h1>
     <p class="lead">{t(locale, 'component.lead')}</p>
     <h2>{t(locale, 'component.example')}</h2>
-    <pre><code>{example}</code></pre>
+    <pre tabindex="0" aria-label={t(locale, 'component.example')}><code>{example}</code></pre>
     <p class="muted">{t(locale, 'component.npm')}</p>
   </div>
   <h2>{t(locale, 'component.attrs')}</h2>

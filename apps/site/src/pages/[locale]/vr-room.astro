@@ -34,7 +34,7 @@ const first = assets[0];
     </xr-showroom>
   )}
   <h2>{t(locale, 'room.list')}</h2>
-  <ul>
+  <ul class="link-list">
     {assets.map((a) => (
       <li>
         <a href={`/${locale}/assets/${a.id}/`}>{a.name[locale]}</a>
