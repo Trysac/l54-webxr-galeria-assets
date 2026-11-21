@@ -36,7 +36,7 @@ interface Phase {
   minutes: number;
   errors: number;
   tests_total: number;
-  coverage_pct: number;
+  coverage_pct: number | null;
   exit_criteria: string;
 }
 interface Ci {

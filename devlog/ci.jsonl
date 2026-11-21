@@ -7,3 +7,4 @@
 {"schema":"devlog.v1","type":"ci","at":"2026-11-21T03:59:51-05:00","branch":"main","sha":"2b8c5c4","target":"e2e","conclusion":"success","minutes":1.51,"failed_step":null,"tests_total":36,"tests_failed":0}
 {"schema":"devlog.v1","type":"ci","at":"2026-11-21T04:01:24-05:00","branch":"main","sha":"2b8c5c4","target":"ci","conclusion":"success","minutes":1.46,"failed_step":null,"tests_total":80,"tests_failed":0}
 {"schema":"devlog.v1","type":"ci","at":"2026-11-21T04:03:43-05:00","branch":"main","sha":"2b8c5c4","target":"eval","conclusion":"success","minutes":2.24,"failed_step":null,"tests_total":1,"tests_failed":0}
+{"schema":"devlog.v1","type":"ci","at":"2026-11-21T04:05:42-05:00","branch":"main","sha":"3c054a8","target":"ci","conclusion":"failure","minutes":0.29,"failed_step":"lint","tests_total":80,"tests_failed":0}
