@@ -1,6 +1,6 @@
 # XR Showroom — state
 
-Last update: 2026-11-21 (v1.0.0: 12 assets, 3D/AR/VR/Quick Look, IWER-tested; private repository)
+Last update: 2026-11-21 (v1.0.1: UI/UX audit fixes, see docs/reviews/ux-audit-2026-11-21.md; private repository)
 Phase: F6 — v1.0.0 built and validated; waiting on Miguel for devices, deploy and npm
 
 ## Waiting on Miguel

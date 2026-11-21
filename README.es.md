@@ -2,10 +2,12 @@
 
 Pon assets low-poly en tu sala (RA) o recórrelos en RV desde un enlace, sin instalar ninguna app.
 
-[English](README.md) · Licencia: código MIT, modelos CC0 · Estado: v1.0.0, repositorio privado ·
+[English](README.md) · Licencia: código MIT, modelos CC0 · Estado: v1.0.1, repositorio privado ·
 Validación local: `make ci` / `make e2e` / `make eval` (sin GitHub Actions, protocolo §3.4)
 
-![Galería, tema claro](docs/img/gallery-light.png)
+<img src="docs/img/gallery-light.png" alt="Galería, tema claro" width="49%"> <img src="docs/img/gallery-dark.png" alt="Galería, tema oscuro" width="49%">
+
+<img src="docs/img/mobile-light.png" alt="Móvil, tema claro" width="24%"> <img src="docs/img/mobile-dark.png" alt="Móvil, tema oscuro" width="24%">
 
 ## Qué hace
 

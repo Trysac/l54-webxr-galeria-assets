@@ -2,10 +2,12 @@
 
 Put low-poly assets in your room (AR) or walk among them (VR) from a link, with no app to install.
 
-[Español](README.es.md) · Licence: code MIT, models CC0 · Status: v1.0.0, private repository ·
+[Español](README.es.md) · Licence: code MIT, models CC0 · Status: v1.0.1, private repository ·
 Local gates: `make ci` / `make e2e` / `make eval` (no GitHub Actions, protocol §3.4)
 
-![Gallery, light theme](docs/img/gallery-light.png)
+<img src="docs/img/gallery-light.png" alt="Gallery, light theme" width="49%"> <img src="docs/img/gallery-dark.png" alt="Gallery, dark theme" width="49%">
+
+<img src="docs/img/mobile-light.png" alt="Mobile, light theme" width="24%"> <img src="docs/img/mobile-dark.png" alt="Mobile, dark theme" width="24%">
 
 ## What it does
 

@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.0.1] — 2026-11-21
+
+UI/UX audit ([report](docs/reviews/ux-audit-2026-11-21.md)).
+
+### Fixed
+
+- The component code sample can take keyboard focus and has a name (axe `scrollable-region-focusable`).
+- Every standalone link is at least 44 × 44 px (brand, nav, skip link, hero, footer, VR room list).
+- The mobile header uses two rows instead of four.
+- The 404 page carries the site header and says what happened in both languages.
+
+### Changed
+
+- README opens with light and dark captures for desktop and mobile.
+
 ## [1.0.0] — 2026-11-21
 
 ### Added
