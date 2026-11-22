@@ -11,7 +11,7 @@ period: { start: '2026-11', end: '2026-11' }
 role: Architect and sole engineer
 stack: [three.js, webxr, lit, astro, typescript, gltf-transform, openusd, playwright, iwer]
 links:
-  demo: null # set after the first deploy (docs/handoff/miguel-checklist.md)
+  demo: https://xr.josemiguelgomez.dev
   video: null # stays null until program phase F7 produces the clip
   caseStudy: hub
 problem: >-

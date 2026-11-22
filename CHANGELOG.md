@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.0.2] — 2026-11-22
+
+### Added
+- The gallery is live on Cloudflare Pages: https://xr.josemiguelgomez.dev (built with `SITE_URL` set to that origin; `check:dist` ok).
+- `portfolio.yaml` `links.demo` points to it.
+
 ## [1.0.1] — 2026-11-21
 
 UI/UX audit ([report](docs/reviews/ux-audit-2026-11-21.md)).

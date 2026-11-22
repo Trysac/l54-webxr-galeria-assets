@@ -32,3 +32,7 @@ phase_goal: "v1.0.0 built and validated; waiting on Miguel for devices, deploy a
   Security: wording of the photo, URL allow-list, narrower CSP. Architecture: showcase config, link
   check, 16 visual captures, versions ADR, no links to the private repo. Final: `make ci` 1.5 min
   with the IWER sessions, 36 e2e on four profiles, first frame 1,280 ms, Lighthouse 99–100.
+
+## 2026-11-22
+
+- v1.0.2: gallery (`SITE_URL=https://xr.josemiguelgomez.dev pnpm build`, check:dist ok) deployed to Cloudflare Pages at https://xr.josemiguelgomez.dev; checked HTTP 200 on the domain, the gallery renders, no console errors.

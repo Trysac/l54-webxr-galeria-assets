@@ -1,11 +1,10 @@
 # XR Showroom — state
 
-Last update: 2026-11-21 (v1.0.1: UI/UX audit fixes, see docs/reviews/ux-audit-2026-11-21.md; private repository)
-Phase: F6 — v1.0.0 built and validated; waiting on Miguel for devices, deploy and npm
+Last update: 2026-11-22 (v1.0.2: gallery live at https://xr.josemiguelgomez.dev; private repository)
+Phase: F6 — v1.0.0 built and validated; gallery live; waiting on Miguel for devices and npm
 
 ## Waiting on Miguel
 - Real-device AR (Android ARCore), VR (Quest) and Quick Look (iPhone) passes, with fps (since 2026-11-21; ref odd/tasks/b4-tests.md T5)
-- Cloudflare token + domain to deploy the gallery (since 2026-11-21; ref odd/tasks/b5-release.md T4)
 - npm publication of @trysac/xr-asset-viewer (since 2026-11-21; ref odd/tasks/b5-release.md T5)
 - English review, Firefox e2e run, Resonar release text, video clips (since 2026-11-21; ref odd/tasks/b5-release.md T6, T7, T8)
 - Repository visibility (stays private by rule) (since 2026-11-21; ref odd/tasks/b5-release.md T9)
@@ -14,7 +13,7 @@ Phase: F6 — v1.0.0 built and validated; waiting on Miguel for devices, deploy 
 none
 
 ## Next step
-- Miguel: docs/handoff/miguel-checklist.md (devices first, then deploy and npm).
+- Miguel: docs/handoff/miguel-checklist.md (devices first, then npm; the deploy is done).
 
 ## Blocks
 | Block | Content | Status | Verify |

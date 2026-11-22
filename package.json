@@ -1,6 +1,6 @@
 {
   "name": "l54-webxr-galeria-assets",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "XR Showroom: place low-poly assets in your room (AR) or walk among them (VR) from a link, no app.",
   "license": "MIT",
