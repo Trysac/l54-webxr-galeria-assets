@@ -1,6 +1,6 @@
 # XR Showroom — state
 
-Last update: 2026-11-22 (v1.0.2: gallery live at https://xr.josemiguelgomez.dev; private repository)
+Last update: 2026-11-22 (v1.0.3: gallery CSP allows Cloudflare Web Analytics; v1.0.2: gallery live at https://xr.josemiguelgomez.dev; private repository)
 Phase: F6 — v1.0.0 built and validated; gallery live; waiting on Miguel for devices and npm
 
 ## Waiting on Miguel

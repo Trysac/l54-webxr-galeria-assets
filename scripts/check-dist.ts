@@ -97,6 +97,12 @@ for (const file of htmlFiles) {
     /<meta http-equiv="content-security-policy" content="([^"]+)"/i.exec(html)?.[1] ?? '';
   if (!cspMeta) problems.push(`${rel}: missing CSP meta`);
   if (/'unsafe-(inline|eval|hashes)'/.test(cspMeta)) problems.push(`${rel}: CSP allows 'unsafe-*'`);
+  // Cloudflare Web Analytics (cookieless): Pages injects its beacon, so the CSP allows its script and report hosts.
+  if (
+    !/script-src[^;]*https:\/\/static\.cloudflareinsights\.com/.test(cspMeta) ||
+    !/connect-src[^;]*https:\/\/cloudflareinsights\.com/.test(cspMeta)
+  )
+    problems.push(`${rel}: CSP does not allow Cloudflare Web Analytics`);
   // eslint-disable-next-line security/detect-unsafe-regex -- input is our own build output, not user data
   for (const m of html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)) {
     const attrs = m[1] ?? '';

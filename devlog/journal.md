@@ -36,3 +36,4 @@ phase_goal: "v1.0.0 built and validated; waiting on Miguel for devices, deploy a
 ## 2026-11-22
 
 - v1.0.2: gallery (`SITE_URL=https://xr.josemiguelgomez.dev pnpm build`, check:dist ok) deployed to Cloudflare Pages at https://xr.josemiguelgomez.dev; checked HTTP 200 on the domain, the gallery renders, no console errors.
+- v1.0.3: Cloudflare Web Analytics enabled (cookieless, Miguel's decision). The Astro CSP in `apps/site/astro.config.ts` allows the injected beacon (`script-src https://static.cloudflareinsights.com`) and its reports (`connect-src https://cloudflareinsights.com`), pinned in `scripts/check-dist.ts`. `pnpm ci` green after creating the missing `.tools/venv` from `requirements-tools.txt`; `SITE_URL=https://xr.josemiguelgomez.dev pnpm build` rebuilt and redeployed.

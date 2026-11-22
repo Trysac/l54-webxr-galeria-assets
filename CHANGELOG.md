@@ -1,8 +1,17 @@
 # Changelog
 
+## [1.0.3] — 2026-11-22
+
+### Fixed
+
+- The gallery CSP (`apps/site/astro.config.ts`) allows Cloudflare Web Analytics, the cookieless beacon that Cloudflare
+  Pages injects into every page: `script-src` adds `https://static.cloudflareinsights.com` and `connect-src` adds
+  `https://cloudflareinsights.com`. Nothing else is loosened; `scripts/check-dist.ts` pins both hosts.
+
 ## [1.0.2] — 2026-11-22
 
 ### Added
+
 - The gallery is live on Cloudflare Pages: https://xr.josemiguelgomez.dev (built with `SITE_URL` set to that origin; `check:dist` ok).
 - `portfolio.yaml` `links.demo` points to it.
 

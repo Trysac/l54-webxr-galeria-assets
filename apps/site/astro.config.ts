@@ -22,14 +22,18 @@ export default defineConfig({
       directives: [
         "default-src 'self'",
         "img-src 'self' data: blob:",
-        "connect-src 'self' blob:",
+        // Cloudflare Web Analytics (cookieless): Pages injects its beacon, which reports here.
+        "connect-src 'self' blob: https://cloudflareinsights.com",
         "font-src 'self'",
         "worker-src 'self'",
         "base-uri 'self'",
         "form-action 'self'",
         "object-src 'none'",
       ],
-      scriptDirective: { hashes: [themeHash], resources: ["'self'", "'wasm-unsafe-eval'"] },
+      scriptDirective: {
+        hashes: [themeHash],
+        resources: ["'self'", "'wasm-unsafe-eval'", 'https://static.cloudflareinsights.com'],
+      },
     },
   },
   vite: { build: { assetsInlineLimit: 0, chunkSizeWarningLimit: 800 } },
